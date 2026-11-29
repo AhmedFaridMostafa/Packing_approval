@@ -3,6 +3,7 @@
   "files.associations": {
     "*.css": "tailwindcss"
   },
+  "cSpell.language": "en,ar",
   "cSpell.words": [
     "arcjet",
     "debouncer",
@@ -14,6 +15,7 @@
     "NEXTAUTH",
     "nowrap",
     "nums",
+    "rgba",
     "supabase",
     "turbopack",
     "unban",
