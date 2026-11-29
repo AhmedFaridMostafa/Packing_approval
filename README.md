@@ -1,281 +1,215 @@
-# Packing Approval System
+<div align="center">
 
-A comprehensive multilingual web application built with Next.js 16 for managing packing guidelines and approvals across different countries and categories. The system provides role-based access control, internationalization support, and dynamic PDF generation capabilities.
+<img src="./public/site-logo.png" alt="Packing Approval" height="64" />
 
-## 🚀 Features
+# Packing Approval
 
-### Core Functionality
+A bilingual Arabic/English catalog for publishing, browsing, and auditing destination-specific packing guidelines.
 
-- **Multilingual Support**: Full internationalization with Arabic (RTL) and English (LTR) language support
-- **Role-Based Access Control**: Three-tier permission system (Admin, Moderator, User) with granular permissions
-- **Country Management**: Add and manage country-specific packing guidelines with custom accounts and labels
-- **Category Management**: Organize packing methods by categories with multilingual names
-- **Packing Methods**: Comprehensive CRUD operations for packing guidelines with image support
-- **PDF Generation**: Dynamic PDF export functionality for packing guidelines
-- **History Tracking**: Complete audit trail of packing method changes and additions
+[![Next.js](https://img.shields.io/badge/Next.js-16-black?style=flat-square&logo=next.js)](https://nextjs.org)
+[![React](https://img.shields.io/badge/React-19-blue?style=flat-square&logo=react)](https://react.dev)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.9-blue?style=flat-square&logo=typescript)](https://www.typescriptlang.org)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Neon-336791?style=flat-square&logo=postgresql)](https://neon.tech)
 
-### User Management
+</div>
 
-- **Authentication System**: Secure login/logout with session management
-- **User Registration**: Admin-controlled user creation with role assignment
-- **Password Management**: Forgot password and reset password functionality
-- **Profile Management**: User profile editing and password change capabilities
-- **User Administration**: Complete user management dashboard for administrators
+## Overview
 
-### Advanced Features
+Packing Approval lets administrators maintain packing guidelines for destination Regions and global Categories. Anonymous visitors can browse current, non-deleted content in Arabic or English and generate a bilingual PDF for a Region. Administrators manage the catalog, accounts, and packing history through a guarded dashboard.
 
-- **Responsive Design**: Mobile-first responsive design with Tailwind CSS
-- **Dark Mode Support**: System-wide dark/light theme toggle
-- **File Upload**: Image upload functionality with proper validation
-- **Search & Filtering**: Advanced filtering capabilities for historical data
-- **Real-time Notifications**: Toast notifications for user feedback
+**There is no separate approval workflow.** Creating or saving a packing way publishes it directly. The product name is Packing Approval; “packing way” is the domain term for an individual guideline.
 
-## 🛠 Technologies Used
+The content model is **Country → Region**, with each Packing Way independently assigned to one Region and one global Category. Country is derived through Region; Category is not nested under Region.
 
-### Frontend
+## Implemented Features
 
-- **Next.js 16.1.1**: React framework with App Router and Turbopack
-- **React 19.2.3**: Latest React with concurrent features
-- **TypeScript 5.9.3**: Type-safe development
-- **Tailwind CSS 4.1.18**: Utility-first CSS framework
-- **React Hot Toast 2.6.0**: Toast notification system
-- **React Icons 5.5.0**: Comprehensive icon library
-- **React Select 5.10.2**: Advanced select components
-- **Next Themes 0.4.6**: Dark/light mode management
+- **Public catalog** — home, Country list/detail, Region list, category-grouped guideline views, and a guidance/contact page with email and phone links.
+- **Anonymous PDF export** — client-generated Region PDFs containing Arabic and English content; some metadata labels are English-only.
+- **Admin catalog management** — Countries, Regions, and Packing Ways support create/list/edit, soft delete, archive viewing, and restore. Categories support create/list/edit and drag-and-drop reorder only.
+- **Packing history** — admin-only filters and snapshot details for service/API create, update, delete, and restore operations. Restore is recorded as `UPDATE`.
+- **Transactional audit writes** — packing mutations and history inserts share a transaction. History is append-only through the application and read-only through the admin API, not database-enforced immutable storage.
+- **Admin-provisioned accounts** — public email/password and implicit Google registration are disabled. Email/password sign-in requires verification; optional Google sign-in is limited to eligible pre-provisioned accounts.
+- **Self-only profiles** — name/avatar editing and password change.
+- **Roles and account administration** — `user` and `admin`, with account creation, role changes, ban/unban, and ban-based removal. Admin hard deletion is not supported.
+- **Localized foundation** — Arabic (default, RTL) and English routes and translations. Some hardcoded UI/PDF strings remain, so localization is not yet complete.
+- **Security controls** — better-auth server authorization, Arcjet protection for auth POST requests, and extensive Zod validation. Known API validation/error-handling gaps remain documented in the constitution.
+- **UI foundation** — Tailwind CSS, shadcn/ui, dark mode, responsive layouts, and Arabic RTL support. WCAG AA and complete accessibility are targets, not certified achievements.
 
-### Backend & Database
+See [`PRODUCT.md`](./PRODUCT.md) for the full product scope, lifecycle matrix, limitations, and roadmap.
 
-- **Supabase**: PostgreSQL database with real-time capabilities
-- **Server Actions**: Next.js server-side form handling
-- **Server Components**: Server-side rendering capabilities
-- **Cloudinary**: Image upload and optimization service
-- **Zod 4.3.2**: Runtime type validation
+## Tech Stack
 
-### PDF & File Handling
+| Layer     | Technology                                                        |
+| --------- | ----------------------------------------------------------------- |
+| Framework | Next.js 16 (App Router) + React 19 + TypeScript 5.9               |
+| Styling   | Tailwind CSS v4 + shadcn/ui                                       |
+| Database  | Neon PostgreSQL via Drizzle ORM                                   |
+| Auth      | better-auth (email/password, optional Google, admin plugin, i18n) |
+| i18n      | next-intl (Arabic default, English, RTL)                          |
+| Images    | Cloudinary (server-side uploads only)                             |
+| PDF       | `@react-pdf/renderer` (client-side generation)                    |
+| Security  | Arcjet (auth rate limiting, bot detection, sign-up email rules)   |
+| Email     | react-email + nodemailer (bilingual templates)                    |
 
-- **@react-pdf/renderer**: Dynamic PDF generation
-- **Next Cloudinary**: Image upload and transformation
-- **File System API**: File handling and uploads
+## Getting Started
 
-### Internationalization
+> **Fresh-install limitation:** the committed SQL files are upgrade migrations for an existing schema, not a complete fresh-database baseline. There is also no supported first-admin bootstrap procedure. The steps below assume an existing compatible database and an already provisioned administrator. Do not treat them as a verified clean installation path.
 
-- **@formatjs/intl-localematcher**: Locale matching
-- **Negotiator**: Content negotiation for i18n
-- **RTL Support**: Right-to-left language support for Arabic
-- **Dynamic Font Loading**: Google Fonts (Cairo, Roboto) integration
+### Prerequisites
 
-### Development Tools
+- Node.js **20.9 or newer**
+- npm
+- An existing compatible Neon PostgreSQL database/schema
+- A Cloudinary account
+- An Arcjet account/key
+- SMTP credentials for verification and password-reset email delivery
+- A Google OAuth app (optional, for eligible pre-provisioned accounts)
 
-- **ESLint 9.39.2**: Code linting with Next.js config
-- **Prettier 3.7.4**: Code formatting with Tailwind plugin
-- **TypeScript 5.9.3**: Static type checking
-- **Turbopack**: Fast bundler for development
-- **Date-fns 4.1.0**: Modern date utility library
+### Installation
 
-## 📋 Prerequisites
-
-- Node.js 20.0 or higher
-- npm or yarn package manager
-- Supabase account for database
-- Cloudinary account for image management
-- Modern web browser with JavaScript enabled
-
-## 🚀 Installation
-
-1. **Clone the repository**
+1. Clone the repository and enter the project directory:
 
    ```bash
-   git clone https://github.com/yourusername/packing-approval-system.git
-   cd packing-approval-system
+   git clone <repo-url>
+   cd packing-approval
    ```
 
-2. **Install dependencies**
+2. Install the locked dependencies:
 
    ```bash
-   npm install
-   # or
-   yarn install
+   npm ci
    ```
 
-3. **Set up environment variables**
+3. Create a `.env` file manually. There is currently no `.env.example`; use the variable names below with your own values. Never commit real credentials.
+
+   | Variable                            | Requirement    | Purpose                                                                |
+   | ----------------------------------- | -------------- | ---------------------------------------------------------------------- |
+   | `DATABASE_URL`                      | Required       | Neon/PostgreSQL connection string used by Drizzle                      |
+   | `BETTER_AUTH_SECRET`                | Required       | better-auth signing/encryption secret                                  |
+   | `BETTER_AUTH_URL`                   | Required       | Canonical better-auth base URL                                         |
+   | `NEXT_PUBLIC_SITE_URL`              | Required       | Public site URL used by the auth client and verification-email request |
+   | `ARCJET_API_KEY`                    | Required       | Arcjet protection for auth POST requests                               |
+   | `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME` | Required       | Cloudinary cloud name used for delivery and server uploads             |
+   | `CLOUDINARY_API_KEY`                | Required       | Server-side Cloudinary API key                                         |
+   | `CLOUDINARY_API_SECRET`             | Required       | Server-side Cloudinary API secret                                      |
+   | `GMAIL_HOST`                        | Email delivery | SMTP host used by nodemailer                                           |
+   | `GMAIL_USER`                        | Email delivery | SMTP username                                                          |
+   | `GMAIL_PASS`                        | Email delivery | SMTP password or app password                                          |
+   | `GOOGLE_CLIENT_ID`                  | Optional       | Google OAuth client ID for pre-provisioned accounts                    |
+   | `GOOGLE_CLIENT_SECRET`              | Optional       | Google OAuth client secret                                             |
+   | `NEXT_PUBLIC_API_BASE_URL`          | Optional       | Internal API origin; defaults to `http://localhost:3000`               |
+
+   SMTP settings are required for functioning verification and reset-email flows. Email callbacks await delivery, but catch, log, and suppress delivery errors; a running app therefore does not prove email delivery works.
+
+4. For an **existing compatible schema only**, apply the committed upgrade migrations:
 
    ```bash
-   cp .env.example .env.local
+   npm run db:migrate
    ```
 
-   Configure your environment variables in `.env.local`
+   Do not run `db:generate` during ordinary installation; it is a schema-development command. A fresh database first needs the missing baseline/bootstrap work listed under [Known Setup Gaps](#known-setup-gaps).
 
-4. **Run the development server (with Turbopack)**
+5. Start the development server:
 
    ```bash
    npm run dev
-   # or
-   yarn dev
    ```
 
-5. **Open your browser**
-   Navigate to [http://localhost:3000](http://localhost:3000)
+6. Open [http://localhost:3000](http://localhost:3000). Sign-in requires an existing, verified account. Because public sign-up is disabled and first-admin bootstrap is unresolved, installation alone does not create an administrator.
 
-## 🏗 Project Structure
+### Known Setup Gaps
 
-```
+- No complete baseline migration for a fresh database.
+- No documented/supported first-admin provisioning flow.
+- No `.env.example` template.
+- Destructive legacy seed behavior and a hard-coded creator-user prerequisite.
+- Production build, runtime integrations, and fresh onboarding were not verified during the documentation synchronization.
+
+### Destructive Legacy/Demo Seed
+
+`npm run db:seed` is **not an installation step**. It deletes all rows from `packing`, `categories`, `region`, and `country` before importing hard-coded legacy data. It also assigns every imported packing row to the hard-coded creator ID `d73VtutxE1nltVvXNLZcRHFjXg2DQScX`, which must exist in the auth user table or the import will fail.
+
+The seed writes directly through Drizzle, bypasses packing services, and does not create application audit-history rows. Use it only on a disposable demo database after reviewing `src/drizzle/seed.ts`; do not run it against production or valuable data.
+
+## Project Structure
+
+```text
 src/
 ├── app/
-│   ├── [lang]/                 # Internationalized routes
-│   │   ├── category/          # Category management
-│   │   ├── country/           # Country management
-│   │   ├── packing-way/       # Packing methods
-│   │   ├── user/              # User management
-│   │   ├── globals.css        # Global styles
-│   │   ├── layout.tsx         # Root layout
-│   │   └── page.tsx           # Home page
-│   └── layout.tsx             # App layout
-├── components/                 # Reusable components
-│   ├── form/                  # Form components
-│   ├── header/                # Header components
-│   ├── sidebar/               # Sidebar navigation
-│   ├── profile/               # Profile components
-│   └── table/                 # Table components
-├── context/                   # React contexts
-├── lib/                       # Utility functions
-├── server/                    # Server-side logic
-├── type/                      # TypeScript interfaces
-└── i18n.config.ts            # Internationalization config
+│   ├── [locale]/
+│   │   ├── (auth)/          # Sign-in, verify-email, forget/reset password
+│   │   ├── (root)/          # Home, countries, regions, contact, self-only profile
+│   │   └── admin/           # Dashboard, catalog, history, and user management
+│   └── api/                 # Public, profile, better-auth, and admin route handlers
+├── components/
+│   ├── admin/               # Admin resource components
+│   ├── auth/                # SignInForm, SocialAuthForm, password forms, icons
+│   ├── countries/           # Public Country cards, navigation, and states
+│   ├── regions/             # Public Region and packing/PDF components
+│   └── ...                  # ui, home, layout, profile, shared, providers, skeletons
+├── server/services/         # Business logic and application database access
+├── drizzle/                 # DB client, schemas, upgrade migrations, legacy seed
+├── lib/                     # Utilities, validation, auth, API/fetch helpers
+├── i18n/                    # next-intl routing and locale configuration
+├── messages/                # en.json and ar.json translations
+├── emails/                  # React Email templates, messages, SMTP service
+└── types/                   # Current ambient global.d.ts and action.d.ts types
 ```
 
-## 🔧 Usage
+`plan.md` contains a proposed type migration; it is not evidence that a modular type structure has been implemented.
 
-### Authentication
+## Architecture and Caching
 
-1. Navigate to `/[lang]/user/signin` to log in
-2. Use forgot password functionality if needed
-3. Admins can create new users via `/[lang]/user/signup`
+The intended request flow is:
 
-### Managing Countries
-
-1. Access `/[lang]/country/add` to add new countries
-2. Configure account names, labels, and flag images
-3. View country-specific packing methods at `/[lang]/country/[countryData]`
-
-### Managing Categories
-
-1. Use `/[lang]/category/add` to create new categories
-2. Categories support multilingual names (English/Arabic)
-3. Categories help organize packing methods
-
-### Managing Packing Methods
-
-1. Add new packing guidelines at `/[lang]/packing-way/add`
-2. Associate methods with countries and categories
-3. Upload images and provide multilingual descriptions
-4. Edit existing methods via `/[lang]/packing-way/update/[itemId]`
-
-### Viewing History
-
-- Access `/[lang]/country/history` for complete audit trail
-- Filter and sort historical data
-- Track all changes and additions
-
-## 🌐 Internationalization
-
-The application supports two languages:
-
-- **English (en)**: Left-to-right layout with Roboto font
-- **Arabic (ar)**: Right-to-left layout with Cairo font
-
-Language switching is handled automatically based on the URL structure: `/en/...` or `/ar/...`
-
-## 🔐 Permissions System
-
-### Admin
-
-- Full system access
-- User management
-- All CRUD operations
-
-### Moderator
-
-- Limited administrative access
-- Content management
-- No user creation
-
-### User
-
-- View access only
-- Profile management
-- Basic functionality
-
-## 🎨 Styling
-
-The application uses Tailwind CSS with custom components:
-
-- **Header styling**: Custom header with decorative elements
-- **Dark mode**: Full dark/light theme support
-- **Responsive design**: Mobile-first approach
-- **Custom fonts**: Language-specific font loading
-
-## 📱 Responsive Design
-
-- **Mobile-first**: Optimized for mobile devices
-- **Tablet support**: Adaptive layouts for medium screens
-- **Desktop**: Full-featured desktop experience
-- **Sidebar**: Collapsible navigation on smaller screens
-
-## 🔧 Development
-
-### Scripts
-
-```bash
-npm run dev          # Start development server with Turbopack
-npm run build        # Build for production
-npm run start        # Start production server
-npm run lint         # Run ESLint
+```text
+UI Components → API Routes → Service Layer → Database
 ```
 
-### Code Style
+- Components and API routes must not contain business logic or query the database directly.
+- Services own application business logic and database access. better-auth adapter configuration and seed tooling are infrastructure exceptions.
+- Account administration uses better-auth's server API rather than direct user-table mutation.
+- Selected public Country/Region reads use `"use cache"`, `cacheLife()`, and `cacheTag()`.
+- The home read currently uses `cache: "no-store"`.
+- Authenticated/admin reads forward request headers and are generally uncached.
+- Read-side `cacheTag()` labels entries; mutation routes call `revalidateTag()` to invalidate them. Invalidation coverage still has follow-up work.
 
-- TypeScript for type safety
-- ESLint for code linting
-- Consistent file naming conventions
-- Component-based architecture
+See [`CONSTITUTION.md`](./CONSTITUTION.md) for binding standards and known conformance gaps.
 
-## 🤝 Contributing
+## Available Scripts
 
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
-4. Push to the branch (`git push origin feature/AmazingFeature`)
-5. Open a Pull Request
+| Command                 | Description                                                                           |
+| ----------------------- | ------------------------------------------------------------------------------------- |
+| `npm run dev`           | Start the Next.js development server                                                  |
+| `npm run build`         | Create a production build                                                             |
+| `npm run start`         | Start the production server after a build                                             |
+| `npm run lint`          | Run ESLint                                                                            |
+| `npm run lint:fix`      | Run ESLint and apply automatic fixes                                                  |
+| `npm run db:generate`   | Generate migrations after intentional schema changes; not an install step             |
+| `npm run db:migrate`    | Apply committed migrations to an existing compatible schema                           |
+| `npm run db:push`       | Push Drizzle schema changes directly; use only with deliberate database-change review |
+| `npm run db:studio`     | Open Drizzle Studio                                                                   |
+| `npm run db:seed`       | **Destructively** replace catalog data with legacy/demo data; see warning above       |
+| `npm run email:dev`     | Preview email templates on port 4000                                                  |
+| `npm run auth:generate` | Generate a better-auth schema into `new-auth-schema.ts` for review                    |
 
-### Contribution Guidelines
+There are no `test`, `typecheck`, or formatting package scripts. Type checking can be invoked directly with `npx tsc --noEmit`, and documentation formatting can be checked with `npx prettier --check <files>`.
 
-- Follow existing code style and conventions
-- Add TypeScript types for new features
-- Test multilingual functionality
-- Ensure responsive design compatibility
-- Update documentation as needed
+## Roles & Permissions
 
-## 📄 License
+| Capability                                          | Anonymous | `user` | `admin` |
+| --------------------------------------------------- | :-------: | :----: | :-----: |
+| Browse active public content                        |    Yes    |  Yes   |   Yes   |
+| Generate Region PDFs                                |    Yes    |  Yes   |   Yes   |
+| Sign in with a provisioned account                  |     —     |  Yes   |   Yes   |
+| Edit own profile                                    |     —     |  Yes   |   Yes   |
+| Manage Countries, Regions, Categories, Packing Ways |     —     |   —    |   Yes   |
+| View packing history                                |     —     |   —    |   Yes   |
+| Create users, change roles, ban/unban, remove       |     —     |   —    |   Yes   |
+| Hard-delete users through the admin role            |     —     |   —    |    —    |
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+## Documentation
 
-## 🆘 Support
-
-For support and questions:
-
-- Create an issue on GitHub
-- Check existing documentation
-- Review the codebase for implementation examples
-
-## 🔮 Future Enhancements
-
-- Database integration
-- Real-time notifications
-- Advanced reporting features
-- API endpoints for external integrations
-- Enhanced file management
-- Bulk operations support
-
----
-
-Built with ❤️ using Next.js 16 and TypeScript
+- [`PRODUCT.md`](./PRODUCT.md) — Product definition, audiences, lifecycle, limitations, and roadmap
+- [`CONSTITUTION.md`](./CONSTITUTION.md) — Engineering standards, current contracts, and conformance gaps
+- [`DESIGN.md`](./DESIGN.md) — Design system, colors, typography, and component specifications
