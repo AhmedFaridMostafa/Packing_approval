@@ -59,32 +59,34 @@ const AllRegionsPage = async ({ searchParams }: RouteParams) => {
   const { regions, totalItems, totalPages } = result.data;
 
   return (
-    <section className="bg-surface-container-lowest section-container min-h-screen py-10 sm:py-16">
-      {/* Header row: title + admin CTA */}
-      <div className="border-border mb-8 flex flex-col gap-6 border-b pb-6">
-        <Title t={t} totalItems={totalItems} isAdmin={isAdmin} />
+    <section className="bg-surface-container-lowest min-h-screen py-10 sm:py-16">
+      <div className="section-container">
+        {/* Header row: title + admin CTA */}
+        <div className="border-border mb-8 flex flex-col gap-6 border-b pb-6">
+          <Title t={t} totalItems={totalItems} isAdmin={isAdmin} />
 
-        {/* Search bar */}
-        <div className="flex justify-start md:justify-end">
-          <Suspense fallback={<SearchSkeleton />}>
-            <GlobalSearch searchPlaceholder={t("search.placeholder")} />
-          </Suspense>
+          {/* Search bar */}
+          <div className="flex justify-start md:justify-end">
+            <Suspense fallback={<SearchSkeleton />}>
+              <GlobalSearch searchPlaceholder={t("search.placeholder")} />
+            </Suspense>
+          </div>
         </div>
-      </div>
 
-      {/* Content */}
-      {regions.length > 0 ? (
-        <>
-          <List regions={regions} translate={t} isRTL={isRTL} />
-          <Pagination totalPages={totalPages} />
-        </>
-      ) : (
-        <Empty
-          IconTitle={MapPinOff}
-          title={t("empty.title")}
-          description={t("empty.description")}
-        />
-      )}
+        {/* Content */}
+        {regions.length > 0 ? (
+          <>
+            <List regions={regions} translate={t} isRTL={isRTL} />
+            <Pagination totalPages={totalPages} />
+          </>
+        ) : (
+          <Empty
+            IconTitle={MapPinOff}
+            title={t("empty.title")}
+            description={t("empty.description")}
+          />
+        )}
+      </div>
     </section>
   );
 };
