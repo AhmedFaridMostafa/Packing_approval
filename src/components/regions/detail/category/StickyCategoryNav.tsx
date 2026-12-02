@@ -67,7 +67,7 @@ const StickyCategoryNav = ({
   return (
     <div className="sticky-nav">
       <div className="flex flex-wrap items-center justify-around gap-2">
-        <nav className="scrollbar-hide flex space-x-1 overflow-x-auto py-3 rtl:space-x-reverse">
+        <nav className="scrollbar-hide flex flex-wrap items-center justify-around gap-2 overflow-x-auto py-3">
           {groupedPacking.map((group) => {
             const category = group.category;
             const catName = isRTL ? category.name_ar : category.name_en;
@@ -76,7 +76,7 @@ const StickyCategoryNav = ({
                 key={category.id}
                 variant={activeCategory === category.id ? "default" : "outline"}
                 className={cn(
-                  "shrink-0 px-4 py-2 text-sm font-semibold capitalize transition-all",
+                  "flex-1 shrink-0 px-4 py-2 text-sm font-semibold capitalize transition-all",
                   "active:scale-95",
                 )}
                 onClick={() => handleClick(category.id)}
