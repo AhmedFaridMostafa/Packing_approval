@@ -1,4 +1,4 @@
-import CountriesSkeleton from "@/components/countries/CountriesSkeleton";
+import CountriesSkeleton from "@/components/skeleton/CountriesSkeleton";
 
 const loading = () => {
   return <CountriesSkeleton />;
