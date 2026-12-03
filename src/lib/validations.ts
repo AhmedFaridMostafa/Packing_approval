@@ -48,13 +48,6 @@ export const titleSchema = (t: _Translator) =>
     .min(5, { error: t("title.tooShort") })
     .max(50, { error: t("title.tooLong") });
 
-export const descriptionSchema = (t: _Translator) =>
-  z
-    .string({ error: t("description.required") })
-    .trim()
-    .min(10, { error: t("description.tooShort") })
-    .max(2000, { error: t("description.tooLong") });
-
 // --- Composed Schemas ---
 
 export const signinSchema = (t: _Translator) =>
@@ -110,12 +103,6 @@ export const confirmPasswordSchema = (t: _Translator) =>
       error: t("password.mustDiffer"),
       path: ["newPassword"],
     });
-
-export const categorySchema = (t: _Translator) =>
-  z.object({
-    category: z.string({ error: t("category.required") }),
-    category_ar: z.string({ error: t("category.required") }),
-  });
 
 export const forgotPasswordSchema = (t: _Translator) =>
   z.object({

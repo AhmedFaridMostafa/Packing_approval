@@ -1,26 +1,3 @@
-type SuccessResponse<T = null> = {
-  success: true;
-  data: T;
-  status?: number;
-};
-
-type ErrorResponse = {
-  success: false;
-  status: number;
-  error: {
-    message?: string;
-    details?: Record<string, string[]>;
-  };
-};
-
-type APISuccessResponse<T = null> = NextResponse<
-  Omit<SuccessResponse<T>>,
-  "status"
->;
-type APIErrorResponse = NextResponse<Omit<ErrorResponse, "status">>;
-
-type ActionResponse<T = null> = SuccessResponse<T> | ErrorResponse;
-
 interface RouteParams {
   params: Promise<Record<string, string>>;
   searchParams: Promise<

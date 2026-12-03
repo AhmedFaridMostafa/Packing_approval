@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import type { ApiErrorResponse, ApiSuccessResponse } from "@/types/api";
 import { flattenError, ZodError } from "zod";
 import type { _Translator } from "next-intl";
 import { APIError as APIErrorAuth } from "better-auth";
@@ -8,7 +9,7 @@ function errorResponse(
   message: string,
   status: number,
   details?: Record<string, string[]>,
-): APIErrorResponse {
+): ApiErrorResponse {
   return NextResponse.json(
     {
       success: false,
@@ -21,7 +22,7 @@ function errorResponse(
 export function handleApiError(
   error: unknown,
   t?: _Translator,
-): APIErrorResponse {
+): ApiErrorResponse {
   if (error instanceof ZodError) {
     const { fieldErrors, formErrors } = flattenError(error);
     return errorResponse(
@@ -44,10 +45,7 @@ export function handleApiError(
 
   // Malformed JSON body (e.g. request.json() threw before Zod ever ran).
   if (error instanceof SyntaxError) {
-    return errorResponse(
-      t ? t("invalidJson") : "Malformed request body.",
-      400,
-    );
+    return errorResponse(t ? t("invalidJson") : "Malformed request body.", 400);
   }
 
   // Postgres error codes: https://www.postgresql.org/docs/current/errcodes-appendix.html
@@ -70,9 +68,7 @@ export function handleApiError(
 
         return isMissingReference
           ? errorResponse(
-              t
-                ? t("invalidReference")
-                : "Referenced resource does not exist.",
+              t ? t("invalidReference") : "Referenced resource does not exist.",
               400,
             )
           : errorResponse(
@@ -106,14 +102,14 @@ export function handleApiError(
 export function apiSuccess<T = null>(
   data: T,
   status = 200,
-): APISuccessResponse<T> {
+): ApiSuccessResponse<T> {
   return NextResponse.json({ success: true, data }, { status });
 }
 
-export function apiNotFound(t: _Translator): APIErrorResponse {
+export function apiNotFound(t: _Translator): ApiErrorResponse {
   return errorResponse(t("notFound"), 404);
 }
 
-export function apiUnauthorized(t: _Translator): APIErrorResponse {
+export function apiUnauthorized(t: _Translator): ApiErrorResponse {
   return errorResponse(t("unauthorized"), 401);
 }

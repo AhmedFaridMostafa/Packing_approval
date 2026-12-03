@@ -1,3 +1,5 @@
+import type { ApiResult } from "@/types/api";
+
 interface FetchOptions extends RequestInit {
   timeout?: number;
 }
@@ -5,7 +7,7 @@ interface FetchOptions extends RequestInit {
 export async function fetchHandler<T>(
   url: string,
   options: FetchOptions = {},
-): Promise<ActionResponse<T>> {
+): Promise<ApiResult<T>> {
   const { timeout, headers: customHeaders = {}, ...restOptions } = options;
   const isFormData = restOptions.body instanceof FormData;
   const finalTimeout = timeout ?? (isFormData ? 120_000 : 10_000);
