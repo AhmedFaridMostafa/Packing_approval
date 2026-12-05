@@ -65,7 +65,7 @@ export async function PUT(request: Request, { params }: Params) {
     const result = await updatePackingWay(id, parsed, auth.session.user);
 
     revalidateTag("regions-detail", { expire: 0 });
-    return apiSuccess(result);
+    return apiSuccess({ id: result.id });
   } catch (error) {
     console.error(`Error in PUT ${request.url}:`, error);
     return handleApiError(error, tApi);
@@ -80,7 +80,7 @@ export async function DELETE(request: Request, { params }: Params) {
     const id = (await params).id;
     const result = await deletePackingWay(id, auth.session.user);
     revalidateTag("regions-detail", { expire: 0 });
-    return apiSuccess(result);
+    return apiSuccess({ id: result.id });
   } catch (error) {
     console.error(`Error in DELETE ${request.url}:`, error);
     return handleApiError(error, t);

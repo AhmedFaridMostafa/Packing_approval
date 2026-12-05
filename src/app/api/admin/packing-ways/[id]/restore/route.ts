@@ -22,7 +22,7 @@ export async function POST(
       auth.session.user,
     );
     revalidateTag("regions-detail", { expire: 0 });
-    return apiSuccess(result);
+    return apiSuccess({ id: result.id });
   } catch (error) {
     if (error instanceof Error && error.message === "Packing way not found")
       return apiNotFound(t);

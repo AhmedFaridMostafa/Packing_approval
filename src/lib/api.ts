@@ -119,14 +119,6 @@ export const api = {
           timeout: 40000,
         },
       ),
-    getRegionsForCountry: async (headers: Headers, countryId: number) =>
-      fetchHandler<Region[]>(
-        `${API_BASE_URL}${API_ROUTES.REGIONS_ADMIN}?country_id=${countryId}`,
-        {
-          headers: Object.fromEntries(headers.entries()),
-          timeout: 40000,
-        },
-      ),
     getPackingWays: async (
       headers: Headers,
       params: {

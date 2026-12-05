@@ -76,7 +76,7 @@ export async function POST(request: Request) {
       email: auth.session.user.email,
     });
     revalidateTag("regions-detail", { expire: 0 });
-    return apiSuccess(result, 201);
+    return apiSuccess({ id: result.id }, 201);
   } catch (error) {
     console.error(`Error in POST ${request.url}:`, error);
     return handleApiError(error, tApi);

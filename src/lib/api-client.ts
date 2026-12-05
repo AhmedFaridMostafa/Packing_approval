@@ -1,4 +1,5 @@
 import { API_ROUTES } from "@/constants/routes";
+import type { PackingWayMutationResult } from "@/types/packing";
 import { fetchHandler } from "./fetch-handler";
 
 const API_BASE_URL =
@@ -29,8 +30,8 @@ export const apiClient = {
 
     updateCountry: async (data: {
       slug: string;
-      name_en?: string;
-      name_ar?: string;
+      name_en: string;
+      name_ar: string;
       flag_url?: string;
       image_file?: File;
     }) => {
@@ -149,7 +150,7 @@ export const apiClient = {
     reorderCategories: async (
       updates: { id: number; sort_order: number }[],
     ) => {
-      return fetchHandler<{ message: string }>(
+      return fetchHandler<null>(
         `${API_BASE_URL}${API_ROUTES.CATEGORIES_ADMIN_REORDER}`,
         {
           method: "PUT",
@@ -160,27 +161,26 @@ export const apiClient = {
   },
 
   packingWays: {
-    getRegionsForCountry: (countryId: number) =>
-      fetchHandler<Region[]>(
-        `${API_BASE_URL}${API_ROUTES.REGIONS_ADMIN}?country_id=${countryId}`,
-      ),
     createPackingWay: (formData: FormData) =>
-      fetchHandler<PackingWayDetail>(
+      fetchHandler<PackingWayMutationResult>(
         `${API_BASE_URL}${API_ROUTES.PACKING_WAYS_ADMIN}`,
         { method: "POST", body: formData },
       ),
+
     updatePackingWay: (id: string, formData: FormData) =>
-      fetchHandler<PackingWayDetail>(
+      fetchHandler<PackingWayMutationResult>(
         `${API_BASE_URL}${API_ROUTES.PACKING_WAY_ADMIN(id)}`,
         { method: "PUT", body: formData },
       ),
+
     deletePackingWay: (id: string) =>
-      fetchHandler<PackingWayDetail>(
+      fetchHandler<PackingWayMutationResult>(
         `${API_BASE_URL}${API_ROUTES.PACKING_WAY_ADMIN(id)}`,
         { method: "DELETE" },
       ),
+
     restorePackingWay: (id: string) =>
-      fetchHandler<PackingWayDetail>(
+      fetchHandler<PackingWayMutationResult>(
         `${API_BASE_URL}${API_ROUTES.PACKING_WAY_ADMIN_RESTORE(id)}`,
         { method: "POST" },
       ),
