@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { ApiError } from "@/lib/errors";
 import { updateCategory } from "@/server/services/category.service";
 import { checkApiAdmin } from "@/lib/auth-helpers";
 import { apiCategorySchema } from "@/lib/validations";
@@ -29,11 +29,7 @@ export async function PUT(
     if (!auth.authorized) return apiUnauthorized(tApi);
 
     const id = parseInt((await params).id);
-    if (isNaN(id))
-      return NextResponse.json(
-        { success: false, status: 400, error: { message: tApi("invalidId") } },
-        { status: 400 },
-      );
+    if (isNaN(id)) throw new ApiError(400, tApi("invalidId"));
 
     const body = await request.json();
     const validatedData = apiCategorySchema(t).partial().parse(body);

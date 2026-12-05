@@ -1,11 +1,11 @@
-import { NextResponse } from "next/server";
+import { ApiError } from "@/lib/errors";
 import {
   updateRegion,
   deleteRegion,
   getRegionWithCountryById,
 } from "@/server/services/region.service";
 import { checkApiAdmin } from "@/lib/auth-helpers";
-import { apiRegionSchema } from "@/lib/validations";
+import { apiRegionUpdateSchema } from "@/lib/validations";
 import {
   apiNotFound,
   apiSuccess,
@@ -29,11 +29,7 @@ export async function GET(
     if (!auth.authorized) return apiUnauthorized(t);
 
     const id = parseInt((await params).id);
-    if (isNaN(id))
-      return NextResponse.json(
-        { success: false, status: 400, error: { message: t("invalidId") } },
-        { status: 400 },
-      );
+    if (isNaN(id)) throw new ApiError(400, t("invalidId"));
 
     const data = await getRegionWithCountryById(id);
     if (!data) return apiNotFound(t);
@@ -58,17 +54,13 @@ export async function PUT(
     if (!auth.authorized) return apiUnauthorized(tApi);
 
     const id = parseInt((await params).id);
-    if (isNaN(id))
-      return NextResponse.json(
-        { success: false, status: 400, error: { message: tApi("invalidId") } },
-        { status: 400 },
-      );
+    if (isNaN(id)) throw new ApiError(400, tApi("invalidId"));
 
     const existing = await getRegionWithCountryById(id);
     if (!existing) return apiNotFound(tApi);
 
     const body = await request.json();
-    const validatedData = apiRegionSchema(t).partial().parse(body);
+    const validatedData = apiRegionUpdateSchema(t).parse(body);
 
     const data = await updateRegion(id, validatedData);
 
@@ -92,11 +84,7 @@ export async function DELETE(
     if (!auth.authorized) return apiUnauthorized(t);
 
     const id = parseInt((await params).id);
-    if (isNaN(id))
-      return NextResponse.json(
-        { success: false, status: 400, error: { message: t("invalidId") } },
-        { status: 400 },
-      );
+    if (isNaN(id)) throw new ApiError(400, t("invalidId"));
 
     const existing = await getRegionWithCountryById(id);
     if (!existing) return apiNotFound(t);
