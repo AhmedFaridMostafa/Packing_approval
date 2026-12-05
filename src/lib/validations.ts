@@ -148,6 +148,9 @@ export const apiRegionSchema = (t: _Translator) =>
     labels: z.array(z.string()).min(1, t("labels.required")),
   });
 
+export const apiRegionUpdateSchema = (t: _Translator) =>
+  apiRegionSchema(t).omit({ country_id: true }).partial().strict();
+
 export const regionFormSchema = (t: _Translator) =>
   z.object({
     country_id: z
