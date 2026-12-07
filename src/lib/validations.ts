@@ -180,8 +180,16 @@ export const regionFormSchema = (t: _Translator) =>
 
 export const apiCategorySchema = (t: _Translator) =>
   z.object({
-    name_en: z.string().min(1, t("nameEn.required")),
-    name_ar: z.string().min(1, t("nameAr.required")),
+    name_en: z
+      .string({ error: t("nameEn.required") })
+      .trim()
+      .min(1, { error: t("nameEn.required") })
+      .max(100, { error: t("name.tooLong") }),
+    name_ar: z
+      .string({ error: t("nameAr.required") })
+      .trim()
+      .min(1, { error: t("nameAr.required") })
+      .max(100, { error: t("name.tooLong") }),
   });
 
 export const categoryFormSchema = (t: _Translator) =>
