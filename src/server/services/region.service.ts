@@ -19,6 +19,7 @@ import {
   type SQL,
 } from "drizzle-orm";
 import { ITEMS_PER_PAGE } from "@/constants";
+import type { ApiRegionPayload, ApiRegionUpdatePayload } from "@/types/region";
 
 type RegionUpdate = Partial<Omit<InferInsertModel<typeof region>, "id">>;
 
@@ -50,13 +51,7 @@ export const getRegionWithCountryById = async (id: number) => {
   return existingRegion;
 };
 
-export const createRegion = async (data: {
-  country_id: number;
-  label_name_en: string;
-  label_name_ar: string;
-  account: string;
-  labels: string[];
-}) => {
+export const createRegion = async (data: ApiRegionPayload) => {
   const slug = slugify(data.account, { lower: true, trim: true });
 
   const [newRegion] = await db
@@ -78,12 +73,7 @@ export const createRegion = async (data: {
 
 export const updateRegion = async (
   id: number,
-  data: {
-    label_name_en?: string;
-    label_name_ar?: string;
-    account?: string;
-    labels?: string[];
-  },
+  data: ApiRegionUpdatePayload,
 ) => {
   const updateData: RegionUpdate = { updated_at: new Date() };
   if (data.label_name_en) updateData.label_name_en = data.label_name_en;

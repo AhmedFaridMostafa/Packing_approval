@@ -1,6 +1,10 @@
 import { db } from "@/drizzle/db";
 import { categories, packing } from "@/drizzle/schemas/packing.schema";
 import { eq, isNull, max, asc, and, count } from "drizzle-orm";
+import type {
+  ApiCategoryPayload,
+  ApiCategoryReorderPayload,
+} from "@/types/category";
 
 export const getCategories = async () => {
   return await db
@@ -29,10 +33,7 @@ export const getCategoriesWithCounts = async () => {
     .orderBy(asc(categories.sort_order));
 };
 
-export const createCategory = async (data: {
-  name_en: string;
-  name_ar: string;
-}) => {
+export const createCategory = async (data: ApiCategoryPayload) => {
   const [result] = await db
     .select({ maxSort: max(categories.sort_order) })
     .from(categories);
@@ -55,7 +56,7 @@ export const createCategory = async (data: {
 
 export const updateCategory = async (
   id: number,
-  data: { name_en?: string; name_ar?: string },
+  data: Partial<ApiCategoryPayload>,
 ) => {
   const updateData: Partial<typeof categories.$inferInsert> = {
     updated_at: new Date(),
@@ -72,9 +73,7 @@ export const updateCategory = async (
   return updatedCategory;
 };
 
-export const reorderCategories = async (
-  updates: { id: number; sort_order: number }[],
-) => {
+export const reorderCategories = async (updates: ApiCategoryReorderPayload) => {
   await db.transaction(async (tx) => {
     await Promise.all(
       updates.map((update) =>

@@ -13,6 +13,7 @@ import {
   type SQL,
 } from "drizzle-orm";
 import { ITEMS_PER_PAGE } from "@/constants";
+import type { CountryWriteInput } from "@/types/country";
 
 export const getAllActiveCountries = async () => {
   return await db.select().from(country).where(isNull(country.deleted_at));
@@ -121,11 +122,7 @@ export const getCountryWithRegions = async (slug: string) => {
   };
 };
 
-export const createCountry = async (data: {
-  name_en: string;
-  name_ar: string;
-  flag_url?: string;
-}) => {
+export const createCountry = async (data: CountryWriteInput) => {
   const slug = slugify(data.name_en, { lower: true, trim: true });
 
   const [newCountry] = await db
@@ -146,12 +143,7 @@ export const updateCountry = async ({
   name_en,
   name_ar,
   flag_url,
-}: {
-  slug: string;
-  name_en: string;
-  name_ar: string;
-  flag_url?: string | undefined;
-}) => {
+}: CountryWriteInput & { slug: string }) => {
   const updateFields: Partial<typeof country.$inferSelect> = {
     updated_at: new Date(),
     slug: slugify(name_en, { lower: true, trim: true }),

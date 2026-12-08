@@ -1,5 +1,11 @@
 import { API_ROUTES } from "@/constants/routes";
 import type { PackingWayMutationResult } from "@/types/packing";
+import type { ApiCountryPayload } from "@/types/country";
+import type { ApiRegionPayload, ApiRegionUpdatePayload } from "@/types/region";
+import type {
+  ApiCategoryPayload,
+  ApiCategoryReorderPayload,
+} from "@/types/category";
 import { fetchHandler } from "./fetch-handler";
 
 const API_BASE_URL =
@@ -7,12 +13,7 @@ const API_BASE_URL =
 
 export const apiClient = {
   countries: {
-    createCountry: async (data: {
-      name_en: string;
-      name_ar: string;
-      flag_url?: string;
-      image_file?: File;
-    }) => {
+    createCountry: async (data: Omit<ApiCountryPayload, "slug">) => {
       const formData = new FormData();
       formData.append("name_en", data.name_en);
       formData.append("name_ar", data.name_ar);
@@ -28,13 +29,7 @@ export const apiClient = {
       );
     },
 
-    updateCountry: async (data: {
-      slug: string;
-      name_en: string;
-      name_ar: string;
-      flag_url?: string;
-      image_file?: File;
-    }) => {
+    updateCountry: async (data: ApiCountryPayload & { slug: string }) => {
       const formData = new FormData();
       if (data.name_en) formData.append("name_en", data.name_en);
       if (data.name_ar) formData.append("name_ar", data.name_ar);
@@ -70,13 +65,7 @@ export const apiClient = {
   },
 
   regions: {
-    createRegion: async (data: {
-      country_id: number;
-      label_name_en: string;
-      label_name_ar: string;
-      account: string;
-      labels: string[];
-    }) => {
+    createRegion: async (data: ApiRegionPayload) => {
       return fetchHandler<Region>(
         `${API_BASE_URL}${API_ROUTES.REGIONS_ADMIN}`,
         {
@@ -86,15 +75,7 @@ export const apiClient = {
       );
     },
 
-    updateRegion: async (
-      id: number,
-      data: {
-        label_name_en?: string;
-        label_name_ar?: string;
-        account?: string;
-        labels?: string[];
-      },
-    ) => {
+    updateRegion: async (id: number, data: ApiRegionUpdatePayload) => {
       return fetchHandler<Region>(
         `${API_BASE_URL}${API_ROUTES.REGION_ADMIN(id)}`,
         {
@@ -124,7 +105,7 @@ export const apiClient = {
   },
 
   categories: {
-    createCategory: async (data: { name_en: string; name_ar: string }) => {
+    createCategory: async (data: ApiCategoryPayload) => {
       return fetchHandler<Category>(
         `${API_BASE_URL}${API_ROUTES.CATEGORIES_ADMIN}`,
         {
@@ -134,10 +115,7 @@ export const apiClient = {
       );
     },
 
-    updateCategory: async (
-      id: number,
-      data: { name_en?: string; name_ar?: string },
-    ) => {
+    updateCategory: async (id: number, data: Partial<ApiCategoryPayload>) => {
       return fetchHandler<Category>(
         `${API_BASE_URL}${API_ROUTES.CATEGORY_ADMIN(id)}`,
         {
@@ -147,9 +125,7 @@ export const apiClient = {
       );
     },
 
-    reorderCategories: async (
-      updates: { id: number; sort_order: number }[],
-    ) => {
+    reorderCategories: async (updates: ApiCategoryReorderPayload) => {
       return fetchHandler<null>(
         `${API_BASE_URL}${API_ROUTES.CATEGORIES_ADMIN_REORDER}`,
         {
