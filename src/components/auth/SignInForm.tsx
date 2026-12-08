@@ -5,6 +5,7 @@ import { Link, useRouter } from "@/i18n/navigation";
 
 // Validation
 import { zodResolver } from "@hookform/resolvers/zod";
+import type { z } from "zod";
 import { signinSchema } from "@/lib/validations";
 
 // React Hook Form
@@ -31,6 +32,7 @@ import { ROUTES } from "@/constants/routes";
 import { getSession, signIn } from "@/lib/auth/auth-client";
 
 type AuthErrorBody = { status?: string; message?: string };
+type SignInFormValues = z.infer<ReturnType<typeof signinSchema>>;
 
 const SignInForm = () => {
   const tAuth = useTranslations("auth");
@@ -42,7 +44,7 @@ const SignInForm = () => {
     defaultValues: { email: "", password: "" },
   });
 
-  const handleSubmit = async (data: { email: string; password: string }) => {
+  const handleSubmit = async (data: SignInFormValues) => {
     await signIn.email(
       { email: data.email, password: data.password },
       {

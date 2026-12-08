@@ -19,7 +19,11 @@ import {
   type SQL,
 } from "drizzle-orm";
 import { ITEMS_PER_PAGE } from "@/constants";
-import type { ApiRegionPayload, ApiRegionUpdatePayload } from "@/types/region";
+import type {
+  ApiRegionPayload,
+  ApiRegionUpdatePayload,
+  RegionsParamsOutput,
+} from "@/types/region";
 
 type RegionUpdate = Partial<Omit<InferInsertModel<typeof region>, "id">>;
 
@@ -237,10 +241,7 @@ export const getRegionPackingData = async (
 export const getRegionsPaginated = async ({
   searchQuery,
   currentPage = 1,
-}: {
-  searchQuery?: string;
-  currentPage?: number;
-}) => {
+}: RegionsParamsOutput) => {
   const page = Math.max(1, currentPage);
   const filters: SQL[] = [
     isNull(region.deleted_at),
