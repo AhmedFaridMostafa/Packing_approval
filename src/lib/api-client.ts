@@ -6,6 +6,12 @@ import type {
   ApiCategoryPayload,
   ApiCategoryReorderPayload,
 } from "@/types/category";
+import type {
+  ApiAdminCreateUserPayload,
+  ApiBanUserPayload,
+  ApiProfilePayload,
+  RoleUpdatePayload,
+} from "@/types/user";
 import { fetchHandler } from "./fetch-handler";
 
 const API_BASE_URL =
@@ -163,13 +169,7 @@ export const apiClient = {
   },
 
   users: {
-    createUser: async (data: {
-      name: string;
-      email: string;
-      password: string;
-      confirmPassword: string;
-      role: "admin" | "user";
-    }) => {
+    createUser: async (data: ApiAdminCreateUserPayload) => {
       return fetchHandler<{ user: AdminUser }>(
         `${API_BASE_URL}${API_ROUTES.USERS_ADMIN}`,
         {
@@ -179,7 +179,7 @@ export const apiClient = {
       );
     },
 
-    updateRole: async (id: string, role: "admin" | "user") => {
+    updateRole: async (id: string, role: RoleUpdatePayload["newRole"]) => {
       return fetchHandler<{ user: AdminUser }>(
         `${API_BASE_URL}${API_ROUTES.USER_ADMIN(id)}`,
         {
@@ -189,10 +189,7 @@ export const apiClient = {
       );
     },
 
-    banUser: async (
-      id: string,
-      data?: { reason?: string; expiresIn?: number },
-    ) => {
+    banUser: async (id: string, data?: ApiBanUserPayload) => {
       return fetchHandler<{ user: AdminUser }>(
         `${API_BASE_URL}${API_ROUTES.USER_ADMIN_BAN(id)}`,
         {
@@ -222,7 +219,9 @@ export const apiClient = {
   },
 
   profile: {
-    updateProfile: async (data: { name?: string; image?: File }) => {
+    updateProfile: async (
+      data: Omit<ApiProfilePayload, "image"> & { image?: File },
+    ) => {
       const formData = new FormData();
       if (data.name !== undefined) formData.append("name", data.name);
       if (data.image) formData.append("image", data.image);

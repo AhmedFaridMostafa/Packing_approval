@@ -6,6 +6,12 @@ import {
   USER_REMOVED_MARKER,
 } from "@/constants";
 import { type Locale } from "@/i18n/routing";
+import type {
+  ApiAdminCreateUserPayload,
+  ApiBanUserPayload,
+  ApiProfilePayload,
+  RoleUpdatePayload,
+} from "@/types/user";
 
 export const getUsers = async (
   headers: Headers,
@@ -60,12 +66,7 @@ export const getUserById = async (headers: Headers, id: string) => {
 export const createAdminUser = async (
   headers: Headers,
   locale: Locale,
-  data: {
-    name: string;
-    email: string;
-    password: string;
-    role: "user" | "admin";
-  },
+  data: Omit<ApiAdminCreateUserPayload, "confirmPassword">,
 ) => {
   const result = await auth.api.createUser({
     headers,
@@ -101,7 +102,7 @@ export const createAdminUser = async (
 export const updateUserRole = async (
   headers: Headers,
   id: string,
-  role: "user" | "admin",
+  role: RoleUpdatePayload["newRole"],
 ) => {
   const data = await auth.api.setRole({
     headers,
@@ -120,7 +121,7 @@ export const removeUser = async (headers: Headers, id: string) => {
 
 export const updateProfile = async (
   headers: Headers,
-  data: { name?: string; image?: string | null },
+  data: ApiProfilePayload,
 ) => {
   const result = await auth.api.updateUser({
     headers,
@@ -132,8 +133,8 @@ export const updateProfile = async (
 export const banUser = async (
   headers: Headers,
   id: string,
-  reason?: string,
-  expiresIn?: number,
+  reason?: ApiBanUserPayload["reason"],
+  expiresIn?: ApiBanUserPayload["expiresIn"],
 ) => {
   const data = await auth.api.banUser({
     headers,
