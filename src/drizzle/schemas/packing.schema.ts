@@ -180,6 +180,15 @@ export const packing = pgTable(
 // PACKING HISTORY (AUDIT LOG)
 // ─────────────────────────────────────────────────────────────────────────────
 export type PackingRow = typeof packing.$inferSelect;
+export type PackingSnapshot = Omit<
+  PackingRow,
+  "created_at" | "updated_at" | "deleted_at"
+> & {
+  created_at: string;
+  updated_at: string;
+  deleted_at: string | null;
+};
+
 export const packingHistory = pgTable(
   "packing_history",
   {
@@ -217,8 +226,8 @@ export const packingHistory = pgTable(
       .notNull()
       .defaultNow(),
 
-    snapshot_before: jsonb("snapshot_before").$type<PackingRow>(),
-    snapshot_after: jsonb("snapshot_after").$type<PackingRow>(),
+    snapshot_before: jsonb("snapshot_before").$type<PackingSnapshot>(),
+    snapshot_after: jsonb("snapshot_after").$type<PackingSnapshot>(),
   },
   (table) => [
     index("history_packing_id_idx").on(table.packing_id),

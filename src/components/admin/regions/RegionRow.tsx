@@ -70,7 +70,7 @@ const RegionRow = ({ region, isRTL, labels }: RegionRowProps) => {
           {region.labels.slice(0, 3).map((label) => (
             <span
               key={label}
-              className="bg-surface-container-high text-on-surface-variant rounded-full px-2 py-0.5 text-caption font-medium"
+              className="bg-surface-container-high text-on-surface-variant text-caption rounded-full px-2 py-0.5 font-medium"
             >
               {label}
             </span>
@@ -94,7 +94,7 @@ const RegionRow = ({ region, isRTL, labels }: RegionRowProps) => {
       <TableCell className="text-end">
         <div className="flex justify-end gap-2">
           <Button variant="ghost" size="sm" asChild>
-            <Link href={ROUTES.REGION(region.country_slug!, region.slug)}>
+            <Link href={ROUTES.REGION(region.country_slug, region.slug)}>
               <Eye className="me-1 h-4 w-4" />
               {labels.view}
             </Link>

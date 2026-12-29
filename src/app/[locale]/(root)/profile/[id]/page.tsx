@@ -30,6 +30,19 @@ const ProfilePage = async ({ params }: RouteParams) => {
 
   if (!id || id !== authCheck.session.user.id) return notFound();
 
+  const user = authCheck.session.user;
+
+  const profile: ProfileSource = {
+    id: user.id,
+    name: user.name,
+    email: user.email,
+    emailVerified: user.emailVerified,
+    image: user.image,
+    role: user.role,
+    createdAt: user.createdAt.toISOString(),
+    updatedAt: user.updatedAt.toISOString(),
+  };
+
   return (
     <section className="bg-surface-container-lowest section-container min-h-screen py-10 sm:py-16">
       {/* Page Header */}
@@ -49,8 +62,8 @@ const ProfilePage = async ({ params }: RouteParams) => {
 
       {/* Cards */}
       <div className="grid gap-6 lg:grid-cols-3">
-        <ProfileSummaryCard user={authCheck.session.user} />
-        <ProfileInformationForm user={authCheck.session.user} />
+        <ProfileSummaryCard user={profile} />
+        <ProfileInformationForm user={profile} />
         <ChangePasswordForm />
       </div>
     </section>

@@ -5,12 +5,26 @@ import {
   region,
   categories,
   type PackingRow,
+  type PackingSnapshot,
 } from "@/drizzle/schemas/packing.schema";
 import { and, desc, eq, ilike, or, sql, type SQL } from "drizzle-orm";
 import { ITEMS_PER_PAGE } from "@/constants";
 
 type Tx = Parameters<Parameters<(typeof db)["transaction"]>[0]>[0];
 export type DbOrTx = typeof db | Tx;
+
+export const toPackingSnapshot = (
+  row: PackingRow | null,
+): PackingSnapshot | null => {
+  if (!row) return null;
+
+  return {
+    ...row,
+    created_at: row.created_at.toISOString(),
+    updated_at: row.updated_at.toISOString(),
+    deleted_at: row.deleted_at?.toISOString() ?? null,
+  };
+};
 
 export const logPackingHistory = async (
   data: {
@@ -29,7 +43,12 @@ export const logPackingHistory = async (
 ) => {
   const [historyRecord] = await tx
     .insert(packingHistory)
-    .values({ ...data, change_timestamp: new Date() })
+    .values({
+      ...data,
+      snapshot_before: toPackingSnapshot(data.snapshot_before),
+      snapshot_after: toPackingSnapshot(data.snapshot_after),
+      change_timestamp: new Date(),
+    })
     .returning();
 
   return historyRecord;
@@ -37,8 +56,12 @@ export const logPackingHistory = async (
 
 export type PackingHistoryAction = "CREATE" | "UPDATE" | "DELETE";
 
-const titleEn = sql<string | null>`coalesce(${packingHistory.snapshot_after}->>'title_en', ${packingHistory.snapshot_before}->>'title_en')`;
-const titleAr = sql<string | null>`coalesce(${packingHistory.snapshot_after}->>'title_ar', ${packingHistory.snapshot_before}->>'title_ar')`;
+const titleEn = sql<
+  string | null
+>`coalesce(${packingHistory.snapshot_after}->>'title_en', ${packingHistory.snapshot_before}->>'title_en')`;
+const titleAr = sql<
+  string | null
+>`coalesce(${packingHistory.snapshot_after}->>'title_ar', ${packingHistory.snapshot_before}->>'title_ar')`;
 
 export const getPackingHistoryPaginated = async ({
   q,
@@ -71,44 +94,42 @@ export const getPackingHistoryPaginated = async ({
       ) as SQL,
     );
 
-  const rows = await db
-    .select({
-      id: packingHistory.id,
-      action: packingHistory.action,
-      packing_id: packingHistory.packing_id,
-      changed_by_name: packingHistory.changed_by_name,
-      changed_by_email: packingHistory.changed_by_email,
-      change_timestamp: packingHistory.change_timestamp,
-      country_id: country.id,
-      country_name_en: country.name_en,
-      country_name_ar: country.name_ar,
-      region_id: region.id,
-      region_name_en: region.label_name_en,
-      region_name_ar: region.label_name_ar,
-      category_id: categories.id,
-      category_name_en: categories.name_en,
-      category_name_ar: categories.name_ar,
-      title_en: titleEn,
-      title_ar: titleAr,
-      snapshot_before: packingHistory.snapshot_before,
-      snapshot_after: packingHistory.snapshot_after,
-      total_count: sql<number>`cast(count(*) over() as integer)`,
-    })
-    .from(packingHistory)
-    .innerJoin(country, eq(packingHistory.country_id, country.id))
-    .innerJoin(region, eq(packingHistory.region_id, region.id))
-    .innerJoin(categories, eq(packingHistory.category_id, categories.id))
-    .where(filters.length > 0 ? and(...filters) : undefined)
-    .orderBy(desc(packingHistory.change_timestamp))
-    .limit(ITEMS_PER_PAGE)
-    .offset((page - 1) * ITEMS_PER_PAGE);
+  const [history, totalItems] = await Promise.all([
+    db
+      .select({
+        id: packingHistory.id,
+        action: packingHistory.action,
+        packing_id: packingHistory.packing_id,
+        changed_by_name: packingHistory.changed_by_name,
+        changed_by_email: packingHistory.changed_by_email,
+        change_timestamp: packingHistory.change_timestamp,
+        country_id: packingHistory.country_id,
+        country_name_en: country.name_en,
+        country_name_ar: country.name_ar,
+        region_id: packingHistory.region_id,
+        region_name_en: region.label_name_en,
+        region_name_ar: region.label_name_ar,
+        category_id: packingHistory.category_id,
+        category_name_en: categories.name_en,
+        category_name_ar: categories.name_ar,
+        title_en: titleEn,
+        title_ar: titleAr,
+        snapshot_before: packingHistory.snapshot_before,
+        snapshot_after: packingHistory.snapshot_after,
+      })
+      .from(packingHistory)
+      .leftJoin(country, eq(packingHistory.country_id, country.id))
+      .leftJoin(region, eq(packingHistory.region_id, region.id))
+      .leftJoin(categories, eq(packingHistory.category_id, categories.id))
+      .where(filters.length > 0 ? and(...filters) : undefined)
+      .orderBy(desc(packingHistory.change_timestamp), desc(packingHistory.id))
+      .limit(ITEMS_PER_PAGE)
+      .offset((page - 1) * ITEMS_PER_PAGE),
+    db.$count(packingHistory, filters.length > 0 ? and(...filters) : undefined),
+  ]);
 
-  const totalItems = rows[0]?.total_count ?? 0;
   return {
-    history: rows.map(({ total_count, ...item }) => {
-      void total_count;
-      return item;
-    }),
+    history,
     totalItems,
     totalPages: Math.max(1, Math.ceil(totalItems / ITEMS_PER_PAGE)),
   };

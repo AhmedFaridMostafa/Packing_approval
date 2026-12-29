@@ -48,9 +48,9 @@ export async function getAdminDashboardData(headers: Headers) {
         snapshot_after: packingHistory.snapshot_after,
       })
       .from(packingHistory)
-      .leftJoin(country, eq(packingHistory.country_id, country.id))
-      .leftJoin(region, eq(packingHistory.region_id, region.id))
-      .leftJoin(categories, eq(packingHistory.category_id, categories.id))
+      .innerJoin(country, eq(packingHistory.country_id, country.id))
+      .innerJoin(region, eq(packingHistory.region_id, region.id))
+      .innerJoin(categories, eq(packingHistory.category_id, categories.id))
       .orderBy(desc(packingHistory.change_timestamp))
       .limit(5),
     auth.api
@@ -78,16 +78,16 @@ export async function getAdminDashboardData(headers: Headers) {
     changed_by_name: row.changed_by_name,
     changed_by_email: row.changed_by_email,
     change_timestamp: row.change_timestamp.toISOString(),
-    country_name_en: row.country_name_en!,
-    country_name_ar: row.country_name_ar!,
-    region_name_en: row.region_name_en!,
-    region_name_ar: row.region_name_ar!,
-    category_name_en: row.category_name_en!,
-    category_name_ar: row.category_name_ar!,
-    title_en: (row.snapshot_after?.title_en ??
-      row.snapshot_before?.title_en) as string,
-    title_ar: (row.snapshot_after?.title_ar ??
-      row.snapshot_before?.title_ar) as string,
+    country_name_en: row.country_name_en,
+    country_name_ar: row.country_name_ar,
+    region_name_en: row.region_name_en,
+    region_name_ar: row.region_name_ar,
+    category_name_en: row.category_name_en,
+    category_name_ar: row.category_name_ar,
+    title_en:
+      row.snapshot_after?.title_en ?? row.snapshot_before?.title_en ?? null,
+    title_ar:
+      row.snapshot_after?.title_ar ?? row.snapshot_before?.title_ar ?? null,
   }));
 
   return {

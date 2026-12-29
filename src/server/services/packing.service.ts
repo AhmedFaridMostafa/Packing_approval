@@ -159,7 +159,12 @@ export const getPackingWaysPaginated = async ({
   return {
     packingWays: rows.map(({ total_count, ...item }) => {
       void total_count;
-      return item;
+
+      return {
+        ...item,
+        created_at: item.created_at.toISOString(),
+        updated_at: item.updated_at.toISOString(),
+      };
     }),
     totalItems,
     totalPages: Math.max(1, Math.ceil(totalItems / ITEMS_PER_PAGE)),
@@ -200,7 +205,12 @@ export const getDeletedPackingWays = async ({
   return {
     packingWays: rows.map(({ total_count, ...item }) => {
       void total_count;
-      return item;
+      return {
+        ...item,
+        created_at: item.created_at.toISOString(),
+        updated_at: item.updated_at.toISOString(),
+        deleted_at: item.deleted_at?.toISOString() as string,
+      };
     }),
     totalItems,
     totalPages: Math.max(1, Math.ceil(totalItems / ITEMS_PER_PAGE)),

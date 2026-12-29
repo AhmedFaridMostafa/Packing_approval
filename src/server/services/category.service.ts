@@ -8,7 +8,12 @@ import type {
 
 export const getCategories = async () => {
   return await db
-    .select()
+    .select({
+      id: categories.id,
+      name_en: categories.name_en,
+      name_ar: categories.name_ar,
+      sort_order: categories.sort_order,
+    })
     .from(categories)
     .where(isNull(categories.deleted_at))
     .orderBy(asc(categories.sort_order));

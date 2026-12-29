@@ -359,7 +359,10 @@ export const getDeletedRegions = async ({
   const totalPages = Math.max(1, Math.ceil(totalItems / ITEMS_PER_PAGE));
   const regions = rows.map(({ total_count, ...region }) => {
     void total_count;
-    return region;
+    return {
+      ...region,
+      deleted_at: region.deleted_at?.toISOString() as string,
+    };
   });
 
   return { regions, totalItems, totalPages };

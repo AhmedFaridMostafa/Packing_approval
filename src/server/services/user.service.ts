@@ -1,4 +1,5 @@
 import { auth } from "@/lib/auth/auth";
+import type { UserWithRole } from "better-auth/plugins";
 import {
   ITEMS_PER_PAGE,
   MAX_PAGINATION_LIMIT,
@@ -12,6 +13,20 @@ import type {
   ApiProfilePayload,
   RoleUpdatePayload,
 } from "@/types/user";
+
+export const toAdminUser = (user: UserWithRole): AdminUser => ({
+  id: user.id,
+  name: user.name,
+  email: user.email,
+  emailVerified: user.emailVerified,
+  image: user.image ?? null,
+  role: user.role === "admin" ? "admin" : "user",
+  banned: user.banned,
+  banReason: user.banReason ?? null,
+  banExpires: user.banExpires?.toISOString() ?? null,
+  createdAt: user.createdAt.toISOString(),
+  updatedAt: user.updatedAt.toISOString(),
+});
 
 export const getUsers = async (
   headers: Headers,
@@ -49,7 +64,7 @@ export const getUsers = async (
   const users = data.users ?? [];
 
   return {
-    users,
+    users: users.map(toAdminUser),
     totalItems,
     totalPages: Math.max(1, Math.ceil(totalItems / limit)),
   };
@@ -60,7 +75,7 @@ export const getUserById = async (headers: Headers, id: string) => {
     headers,
     query: { id },
   });
-  return data;
+  return toAdminUser(data);
 };
 
 export const createAdminUser = async (
@@ -96,7 +111,7 @@ export const createAdminUser = async (
     );
   }
 
-  return result;
+  return { ...result, user: toAdminUser(result.user) };
 };
 
 export const updateUserRole = async (
@@ -108,7 +123,7 @@ export const updateUserRole = async (
     headers,
     body: { userId: id, role },
   });
-  return data;
+  return { ...data, user: toAdminUser(data.user) };
 };
 
 export const removeUser = async (headers: Headers, id: string) => {
@@ -116,7 +131,7 @@ export const removeUser = async (headers: Headers, id: string) => {
     headers,
     body: { userId: id, banReason: USER_REMOVED_MARKER },
   });
-  return data;
+  return { ...data, user: toAdminUser(data.user) };
 };
 
 export const updateProfile = async (
@@ -140,7 +155,7 @@ export const banUser = async (
     headers,
     body: { userId: id, banReason: reason, banExpiresIn: expiresIn },
   });
-  return data;
+  return { ...data, user: toAdminUser(data.user) };
 };
 
 export const unbanUser = async (headers: Headers, id: string) => {
@@ -148,7 +163,7 @@ export const unbanUser = async (headers: Headers, id: string) => {
     headers,
     body: { userId: id },
   });
-  return data;
+  return { ...data, user: toAdminUser(data.user) };
 };
 
 export const setPassword = async (headers: Headers, newPassword: string) => {

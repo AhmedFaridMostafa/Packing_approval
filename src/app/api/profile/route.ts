@@ -44,10 +44,17 @@ export async function PUT(request: Request) {
       ...(validatedData.image ? { image: validatedData.image } : {}),
     });
 
+    const user = authCheck.session.user;
+
     return apiSuccess<ProfileSource>({
-      ...authCheck.session.user,
-      ...(validatedData.name ? { name: validatedData.name } : {}),
-      ...(validatedData.image ? { image: validatedData.image } : {}),
+      id: user.id,
+      name: validatedData.name ?? user.name,
+      email: user.email,
+      emailVerified: user.emailVerified,
+      image: validatedData.image ?? user.image,
+      role: user.role,
+      createdAt: user.createdAt.toISOString(),
+      updatedAt: user.updatedAt.toISOString(),
     });
   } catch (error: unknown) {
     return handleApiError(error, tApi);

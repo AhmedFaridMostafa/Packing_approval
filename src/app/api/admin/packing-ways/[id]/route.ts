@@ -25,7 +25,13 @@ export async function GET(request: Request, { params }: Params) {
     const auth = await checkApiAdmin(request.headers);
     if (!auth.authorized) return apiUnauthorized(t);
     const item = await getPackingWayDetailById((await params).id);
-    return item ? apiSuccess(item) : apiNotFound(t);
+    return item
+      ? apiSuccess({
+          ...item,
+          created_at: item.created_at.toISOString(),
+          updated_at: item.updated_at.toISOString(),
+        })
+      : apiNotFound(t);
   } catch (error) {
     return handleApiError(error, t);
   }

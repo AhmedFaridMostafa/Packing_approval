@@ -6,7 +6,7 @@ interface ListProps {
   translate: _Translator;
   isRTL: boolean;
   countrySlug?: string;
-  regions: RegionWithCountryAndCount[];
+  regions: (RegionWithCount | RegionWithCountryAndCount)[];
 }
 
 const List = ({ regions, translate, isRTL, countrySlug }: ListProps) => {
@@ -15,24 +15,31 @@ const List = ({ regions, translate, isRTL, countrySlug }: ListProps) => {
       {regions.map((region) => {
         const labelName = isRTL ? region.label_name_ar : region.label_name_en;
 
-        const countryName = isRTL
-          ? region?.country_name_ar
-          : region?.country_name_en;
+        const countryName =
+          "country_name_en" in region
+            ? isRTL
+              ? region.country_name_ar
+              : region.country_name_en
+            : undefined;
+        const resolvedCountrySlug =
+          countrySlug ??
+          ("country_slug" in region ? region.country_slug : undefined);
+
+        if (!resolvedCountrySlug) return null;
 
         return (
           <Card
             key={`${region.id}-${region.slug}`}
             t={translate}
-            regionUrl={ROUTES.REGION(
-              (countrySlug ?? region.country_slug) as string,
-              region.slug,
-            )}
+            regionUrl={ROUTES.REGION(resolvedCountrySlug, region.slug)}
             labelName={labelName}
             labels={region.labels}
             account={region.account}
             guidelines_count={region.guidelines_count}
             countryName={countryName}
-            country_flag_url={region?.country_flag_url}
+            country_flag_url={
+              "country_flag_url" in region ? region.country_flag_url : undefined
+            }
           />
         );
       })}

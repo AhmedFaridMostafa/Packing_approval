@@ -1,3 +1,6 @@
+type PackingSnapshot =
+  import("@/drizzle/schemas/packing.schema").PackingSnapshot;
+
 interface RouteParams {
   params: Promise<Record<string, string>>;
   searchParams: Promise<
@@ -51,7 +54,7 @@ interface DeletedCountry {
   name_en: string;
   name_ar: string;
   flag_url: string | null;
-  deleted_at: Date | string;
+  deleted_at: string;
   region_count: number;
   guidelines_count: number;
 }
@@ -122,11 +125,11 @@ interface RegionWithCountryAndCount {
   label_name_ar: string;
   account: string;
   labels: string[];
-  country_id?: number;
-  country_name_en?: string;
-  country_name_ar?: string;
-  country_slug?: string;
-  country_flag_url?: string | null;
+  country_id: number;
+  country_name_en: string;
+  country_name_ar: string;
+  country_slug: string;
+  country_flag_url: string | null;
   guidelines_count: number;
 }
 
@@ -156,12 +159,12 @@ interface DeletedRegion {
   label_name_ar: string;
   account: string;
   labels: string[];
-  deleted_at: Date | string;
-  country_id?: number;
-  country_slug?: string;
-  country_name_en?: string;
-  country_name_ar?: string;
-  country_flag_url?: string | null;
+  deleted_at: string;
+  country_id: number;
+  country_slug: string;
+  country_name_en: string;
+  country_name_ar: string;
+  country_flag_url: string | null;
   guidelines_count: number;
 }
 interface getDeletedRegionsResponse {
@@ -195,8 +198,8 @@ interface RecentHistoryItem {
   region_name_ar: string;
   category_name_en: string;
   category_name_ar: string;
-  title_en: string;
-  title_ar: string;
+  title_en: string | null;
+  title_ar: string | null;
 }
 
 interface AdminDashboardResponse {
@@ -223,8 +226,8 @@ interface AdminPackingWayItem {
   category_id: number;
   category_name_en: string;
   category_name_ar: string;
-  created_at: Date | string;
-  updated_at: Date | string;
+  created_at: string;
+  updated_at: string;
   updated_by_name: string | null;
 }
 
@@ -235,7 +238,7 @@ interface getAdminPackingWaysResponse {
 }
 
 interface DeletedPackingWayItem extends AdminPackingWayItem {
-  deleted_at: Date | string;
+  deleted_at: string;
   deleted_by_name: string | null;
   deleted_by_email: string | null;
 }
@@ -247,23 +250,6 @@ interface getDeletedPackingWaysResponse {
 }
 
 type PackingWayDetail = AdminPackingWayItem;
-
-interface PackingSnapshot {
-  id: string;
-  region_id: number;
-  category_id: number;
-  title_en: string;
-  title_ar: string;
-  description_en: string | null;
-  description_ar: string | null;
-  image_url: string | null;
-  created_by_id: string | null;
-  updated_by_id: string | null;
-  deleted_by_id: string | null;
-  created_at: string;
-  updated_at: string;
-  deleted_at: string | null;
-}
 
 interface AdminHistoryItem {
   id: string;
@@ -333,8 +319,8 @@ interface ProfileSource {
   emailVerified: boolean;
   image?: string | null;
   role: Role;
-  createdAt?: Date | string;
-  updatedAt?: Date | string;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 interface UserDialogProps {

@@ -16,7 +16,16 @@ import { ITEMS_PER_PAGE } from "@/constants";
 import type { CountryWriteInput } from "@/types/country";
 
 export const getAllActiveCountries = async () => {
-  return await db.select().from(country).where(isNull(country.deleted_at));
+  return await db
+    .select({
+      id: country.id,
+      slug: country.slug,
+      name_en: country.name_en,
+      name_ar: country.name_ar,
+      flag_url: country.flag_url,
+    })
+    .from(country)
+    .where(isNull(country.deleted_at));
 };
 
 export const getCountries = async ({
@@ -216,7 +225,10 @@ export const getDeletedCountries = async ({
   const totalPages = Math.max(1, Math.ceil(totalItems / ITEMS_PER_PAGE));
   const countries = rows.map(({ total_count, ...country }) => {
     void total_count;
-    return country;
+    return {
+      ...country,
+      deleted_at: country.deleted_at?.toISOString() as string,
+    };
   });
 
   return { countries, totalItems, totalPages };
