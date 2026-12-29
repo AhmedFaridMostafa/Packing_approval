@@ -12,27 +12,20 @@ export type ApiAuthSession = Omit<BetterAuthSession, "user"> & {
   };
 };
 
+type ApiAuthCheckResult =
+  | { authorized: false; session: null }
+  | { authorized: true; session: ApiAuthSession };
+
 export const getApiAuthSession = (headers: Headers) => {
   return auth.api.getSession({ headers });
 };
 
-const normalizeSession = (session: BetterAuthSession): ApiAuthSession => ({
-  ...session,
-  user: {
-    ...session.user,
-    role: session.user.role === "admin" ? "admin" : "user",
-  },
-});
-
 export const checkApiAuth = async (
   headers: Headers,
-): Promise<
-  | { authorized: false; session: null }
-  | { authorized: true; session: ApiAuthSession }
-> => {
+): Promise<ApiAuthCheckResult> => {
   const session = await getApiAuthSession(headers);
   if (!session?.user) return { authorized: false, session: null };
-  return { authorized: true, session: normalizeSession(session) };
+  return { authorized: true, session: session as ApiAuthSession };
 };
 
 export const checkApiAdmin = async (headers: Headers) => {
