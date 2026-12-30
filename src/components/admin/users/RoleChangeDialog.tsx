@@ -27,6 +27,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { USER_ROLES } from "@/constants";
+import type { UserDialogProps } from "./user-dialog.types";
 
 const RoleChangeDialog = ({ open, onOpenChange, user }: UserDialogProps) => {
   const t = useTranslations("admin.users.list");

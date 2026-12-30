@@ -15,6 +15,11 @@ import {
 import NavigationLink from "./NavigationLink";
 import { useLocale } from "next-intl";
 
+export interface LinkItem {
+  href: string;
+  text: string;
+}
+
 interface MobileMenuProps {
   links: LinkItem[];
   title: string;

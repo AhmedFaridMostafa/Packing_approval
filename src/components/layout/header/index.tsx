@@ -8,7 +8,7 @@ import { ModeToggle } from "./ModeToggle";
 import DropdownMenuAvatar from "./DropdownMenuAvatar";
 import { Suspense } from "react";
 import { Spinner } from "@/components/ui/spinner";
-import { MobileMenu } from "./MobileMenu";
+import { MobileMenu, type LinkItem } from "./MobileMenu";
 
 const Header = async () => {
   const t = await getTranslations("layout.header");

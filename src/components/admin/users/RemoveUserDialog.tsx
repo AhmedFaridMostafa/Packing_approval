@@ -20,6 +20,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import type { UserDialogProps } from "./user-dialog.types";
 
 const RemoveUserDialog = ({ open, onOpenChange, user }: UserDialogProps) => {
   const t = useTranslations("admin.users.list");

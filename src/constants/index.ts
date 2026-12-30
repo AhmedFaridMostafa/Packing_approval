@@ -16,6 +16,8 @@ export const ACCEPTED_IMAGE_TYPES = [
 
 export const USER_ROLES = ["admin", "user"] as const;
 
+export type Role = (typeof USER_ROLES)[number];
+
 export const USER_REMOVED_MARKER = "USER_REMOVED_BY_ADMIN" as const;
 
 export const MAX_PAGINATION_LIMIT = 100;
@@ -46,6 +48,8 @@ export const CONTACT_PHONE_TEL = "+201097880057";
 export const ITEMS_PER_PAGE = 8;
 
 export const ACTIONS = ["CREATE", "UPDATE", "DELETE"] as const;
+
+export type PackingHistoryAction = (typeof ACTIONS)[number];
 
 export const EXPIRY_BAN_OPTIONS = [
   { value: "permanent", labelKey: "expiryPermanent", seconds: undefined },

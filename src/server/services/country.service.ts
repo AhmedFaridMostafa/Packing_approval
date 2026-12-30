@@ -153,7 +153,7 @@ export const updateCountry = async ({
   name_ar,
   flag_url,
 }: CountryWriteInput & { slug: string }) => {
-  const updateFields: Partial<typeof country.$inferSelect> = {
+  const updateFields: Partial<typeof country.$inferInsert> = {
     updated_at: new Date(),
     slug: slugify(name_en, { lower: true, trim: true }),
     name_en: name_en,

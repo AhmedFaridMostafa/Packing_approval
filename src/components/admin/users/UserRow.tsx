@@ -30,6 +30,7 @@ import BanUserDialog from "./BanUserDialog";
 import RemoveUserDialog from "./RemoveUserDialog";
 import RoleChangeDialog from "./RoleChangeDialog";
 import UnbanUserDialog from "./UnbanUserDialog";
+import type { UserDialogProps } from "./user-dialog.types";
 
 type UserStatus = "active" | "banned" | "removed";
 type MenuAction = "role" | "ban" | "unban" | "remove";

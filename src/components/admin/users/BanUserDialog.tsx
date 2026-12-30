@@ -27,6 +27,7 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { EXPIRY_BAN_OPTIONS } from "@/constants";
+import type { UserDialogProps } from "./user-dialog.types";
 
 const BanUserDialog = ({ open, onOpenChange, user }: UserDialogProps) => {
   const t = useTranslations("admin.users.list");

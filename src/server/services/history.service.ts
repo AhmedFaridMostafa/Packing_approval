@@ -8,7 +8,7 @@ import {
   type PackingSnapshot,
 } from "@/drizzle/schemas/packing.schema";
 import { and, desc, eq, ilike, or, sql, type SQL } from "drizzle-orm";
-import { ITEMS_PER_PAGE } from "@/constants";
+import { ITEMS_PER_PAGE, type PackingHistoryAction } from "@/constants";
 
 type Tx = Parameters<Parameters<(typeof db)["transaction"]>[0]>[0];
 export type DbOrTx = typeof db | Tx;
@@ -26,19 +26,18 @@ export const toPackingSnapshot = (
   };
 };
 
+type PackingHistoryInsert = typeof packingHistory.$inferInsert;
+
+export type LogPackingHistoryInput = Omit<
+  PackingHistoryInsert,
+  "id" | "change_timestamp" | "snapshot_before" | "snapshot_after"
+> & {
+  snapshot_before: PackingRow | null;
+  snapshot_after: PackingRow | null;
+};
+
 export const logPackingHistory = async (
-  data: {
-    packing_id: string | null;
-    region_id: number;
-    country_id: number;
-    category_id: number;
-    action: "CREATE" | "UPDATE" | "DELETE";
-    changed_by_id: string | null;
-    changed_by_name: string;
-    changed_by_email: string;
-    snapshot_before: PackingRow | null;
-    snapshot_after: PackingRow | null;
-  },
+  data: LogPackingHistoryInput,
   tx: DbOrTx = db, // ← defaults to db, callers pass their tx
 ) => {
   const [historyRecord] = await tx
@@ -53,8 +52,6 @@ export const logPackingHistory = async (
 
   return historyRecord;
 };
-
-export type PackingHistoryAction = "CREATE" | "UPDATE" | "DELETE";
 
 const titleEn = sql<
   string | null

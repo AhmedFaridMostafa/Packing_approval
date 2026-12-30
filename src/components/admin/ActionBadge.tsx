@@ -1,6 +1,5 @@
 import { Badge } from "@/components/ui/badge";
-
-type Action = "CREATE" | "UPDATE" | "DELETE";
+import type { PackingHistoryAction } from "@/constants";
 
 const actionStyles = {
   CREATE:
@@ -11,7 +10,7 @@ const actionStyles = {
 } as const;
 
 type ActionBadgeProps = {
-  action: Action;
+  action: PackingHistoryAction;
   children: React.ReactNode;
 };
 
