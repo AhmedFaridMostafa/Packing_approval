@@ -19,7 +19,7 @@ import { revalidateTag } from "next/cache";
 
 export async function PUT(
   request: Request,
-  { params }: { params: Promise<{ countrySlug?: string }> },
+  { params }: RouteContext<"/api/admin/countries/[countrySlug]">,
 ) {
   const [t, tApi, { countrySlug }] = await Promise.all([
     getTranslations("validation"),
@@ -70,7 +70,7 @@ export async function PUT(
 
 export async function DELETE(
   request: Request,
-  { params }: { params: Promise<{ countrySlug?: string }> },
+  { params }: RouteContext<"/api/admin/countries/[countrySlug]">,
 ) {
   const [tApi, { countrySlug }] = await Promise.all([
     getTranslations("api.errors"),

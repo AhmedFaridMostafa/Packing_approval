@@ -18,7 +18,7 @@ export async function generateMetadata() {
   };
 }
 
-const ProfilePage = async ({ params }: RouteParams) => {
+const ProfilePage = async ({ params }: PageProps<"/[locale]/profile/[id]">) => {
   const [{ id }, requestHeaders, t] = await Promise.all([
     params,
     headers(),

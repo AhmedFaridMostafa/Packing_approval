@@ -11,13 +11,9 @@ import {
 import { getTranslations } from "next-intl/server";
 import { revalidateTag } from "next/cache";
 
-interface AdminCategoryRouteParams {
-  params: Promise<{ id: string }>;
-}
-
 export async function PUT(
   request: Request,
-  { params }: AdminCategoryRouteParams,
+  { params }: RouteContext<"/api/admin/categories/[id]">,
 ) {
   const [t, tApi] = await Promise.all([
     getTranslations("validation"),

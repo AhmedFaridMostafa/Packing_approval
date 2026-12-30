@@ -5,7 +5,7 @@ import { apiNotFound, apiSuccess, handleApiError } from "@/lib/api-response";
 
 export async function GET(
   request: Request,
-  { params }: { params: Promise<{ countrySlug?: string }> },
+  { params }: RouteContext<"/api/countries/[countrySlug]">,
 ) {
   const [tApi, { countrySlug }] = await Promise.all([
     getTranslations("api.errors"),

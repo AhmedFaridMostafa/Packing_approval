@@ -91,3 +91,10 @@ export const truncateFileName = (name: string, maxLength = 20) => {
 
 export const numberParam = (value: string | null) =>
   value ? Number(value) : undefined;
+
+export const firstSearchParam = (
+  value: string | string[] | undefined,
+): string | undefined => {
+  const first = Array.isArray(value) ? value[0] : value;
+  return first ? first : undefined;
+};

@@ -1,4 +1,5 @@
 import { api } from "@/lib/api";
+import { firstSearchParam } from "@/lib/utils";
 import { getLocale, getTranslations } from "next-intl/server";
 import { headers } from "next/headers";
 import { auth } from "@/lib/auth/auth";
@@ -28,10 +29,13 @@ export async function generateMetadata() {
 // PAGE
 // ─────────────────────────────────────────────────────────────────────────────
 
-const AllRegionsPage = async ({ searchParams }: RouteParams) => {
+const AllRegionsPage = async ({
+  searchParams,
+}: PageProps<"/[locale]/regions">) => {
   const { page, search_query } = await searchParams;
-  const currentPage = Number(page) || 1;
-  const searchQuery = search_query ?? "";
+  const normalizedPage = firstSearchParam(page);
+  const currentPage = Number(normalizedPage) || 1;
+  const searchQuery = firstSearchParam(search_query) ?? "";
 
   const [t, locale, requestHeaders] = await Promise.all([
     getTranslations("public.regions"),

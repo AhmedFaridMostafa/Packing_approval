@@ -11,7 +11,7 @@ import { countryParamsSchema } from "@/lib/validations";
 
 export async function POST(
   request: Request,
-  { params }: { params: Promise<{ countrySlug?: string }> },
+  { params }: RouteContext<"/api/admin/countries/[countrySlug]/restore">,
 ) {
   const [tApi, { countrySlug }] = await Promise.all([
     getTranslations("api.errors"),

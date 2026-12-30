@@ -15,11 +15,10 @@ import {
 } from "@/server/services/packing.service";
 import { uploadImage } from "@/server/services/upload.service";
 
-interface Params {
-  params: Promise<{ id: string }>;
-}
-
-export async function GET(request: Request, { params }: Params) {
+export async function GET(
+  request: Request,
+  { params }: RouteContext<"/api/admin/packing-ways/[id]">,
+) {
   const t = await getTranslations("api.errors");
   try {
     const auth = await checkApiAdmin(request.headers);
@@ -37,7 +36,10 @@ export async function GET(request: Request, { params }: Params) {
   }
 }
 
-export async function PUT(request: Request, { params }: Params) {
+export async function PUT(
+  request: Request,
+  { params }: RouteContext<"/api/admin/packing-ways/[id]">,
+) {
   const [t, tApi] = await Promise.all([
     getTranslations("validation"),
     getTranslations("api.errors"),
@@ -78,7 +80,10 @@ export async function PUT(request: Request, { params }: Params) {
   }
 }
 
-export async function DELETE(request: Request, { params }: Params) {
+export async function DELETE(
+  request: Request,
+  { params }: RouteContext<"/api/admin/packing-ways/[id]">,
+) {
   const t = await getTranslations("api.errors");
   try {
     const auth = await checkApiAdmin(request.headers);

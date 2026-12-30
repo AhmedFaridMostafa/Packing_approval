@@ -12,7 +12,9 @@ import ErrorState from "@/components/shared/ErrorState";
 // METADATA
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const generateMetadata = async ({ params }: RouteParams) => {
+export const generateMetadata = async ({
+  params,
+}: PageProps<"/[locale]/countries/[countrySlug]/[regionSlug]">) => {
   const [{ countrySlug, regionSlug, locale }, t] = await Promise.all([
     params,
     getTranslations("public.regionPackingWays.metadata"),
@@ -46,7 +48,9 @@ export const generateMetadata = async ({ params }: RouteParams) => {
 // PAGE COMPONENT
 // ─────────────────────────────────────────────────────────────────────────────
 
-const RegionPackingWaysPage = async ({ params }: RouteParams) => {
+const RegionPackingWaysPage = async ({
+  params,
+}: PageProps<"/[locale]/countries/[countrySlug]/[regionSlug]">) => {
   const [{ countrySlug, regionSlug, locale }, t, requestHeaders] =
     await Promise.all([
       params,

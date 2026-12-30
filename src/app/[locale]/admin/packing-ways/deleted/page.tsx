@@ -2,6 +2,7 @@ import { ArrowLeft, Archive } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { headers } from "next/headers";
 import { api } from "@/lib/api";
+import { firstSearchParam } from "@/lib/utils";
 import { ROUTES } from "@/constants/routes";
 import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
@@ -10,7 +11,9 @@ import Pagination from "@/components/shared/Pagination";
 import ErrorState from "@/components/shared/ErrorState";
 import DeletedPackingWaysTable from "@/components/admin/packing-ways/DeletedPackingWaysTable";
 
-const DeletedPackingWaysPage = async ({ searchParams }: RouteParams) => {
+const DeletedPackingWaysPage = async ({
+  searchParams,
+}: PageProps<"/[locale]/admin/packing-ways/deleted">) => {
   const [params, requestHeaders, t, locale] = await Promise.all([
     searchParams,
     headers(),
@@ -18,9 +21,12 @@ const DeletedPackingWaysPage = async ({ searchParams }: RouteParams) => {
     getLocale(),
   ]);
 
+  const searchQuery = firstSearchParam(params.search_query);
+  const page = firstSearchParam(params.page);
+
   const result = await api.packingWays.getDeletedPackingWays(requestHeaders, {
-    q: params.search_query,
-    page: params.page ? Number(params.page) : undefined,
+    q: searchQuery,
+    page: page ? Number(page) : undefined,
   });
 
   if (!result.success)

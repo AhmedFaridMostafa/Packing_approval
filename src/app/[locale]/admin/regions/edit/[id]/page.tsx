@@ -14,7 +14,9 @@ export async function generateMetadata() {
   };
 }
 
-const EditRegionPage = async ({ params }: RouteParams) => {
+const EditRegionPage = async ({
+  params,
+}: PageProps<"/[locale]/admin/regions/edit/[id]">) => {
   const [{ id }, requestHeaders] = await Promise.all([params, headers()]);
 
   const regionId = parseInt(id);

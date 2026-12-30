@@ -5,6 +5,7 @@ import { Plus, Users } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 
 import { api } from "@/lib/api";
+import { firstSearchParam } from "@/lib/utils";
 import { getApiAuthSession } from "@/lib/auth-helpers";
 import { ROUTES } from "@/constants/routes";
 
@@ -22,11 +23,9 @@ export async function generateMetadata() {
   };
 }
 
-interface AdminUsersPageProps {
-  searchParams: Promise<{ search_query?: string; page?: string }>;
-}
-
-const AdminUsersPage = async ({ searchParams }: AdminUsersPageProps) => {
+const AdminUsersPage = async ({
+  searchParams,
+}: PageProps<"/[locale]/admin/users">) => {
   const [{ search_query, page }, requestHeaders, t] = await Promise.all([
     searchParams,
     headers(),
@@ -36,10 +35,12 @@ const AdminUsersPage = async ({ searchParams }: AdminUsersPageProps) => {
   const session = await getApiAuthSession(requestHeaders);
   const currentUserId = session?.user.id ?? null;
 
-  const currentPage = page ? parseInt(page, 10) : 1;
+  const normalizedSearchQuery = firstSearchParam(search_query);
+  const normalizedPage = firstSearchParam(page);
+  const currentPage = normalizedPage ? parseInt(normalizedPage, 10) : 1;
 
   const result = await api.users.getUsers(requestHeaders, {
-    q: search_query,
+    q: normalizedSearchQuery,
     page: !isNaN(currentPage) && currentPage > 0 ? currentPage : 1,
   });
 

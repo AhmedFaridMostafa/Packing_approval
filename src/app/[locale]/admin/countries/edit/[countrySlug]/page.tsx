@@ -13,7 +13,9 @@ export async function generateMetadata() {
   };
 }
 
-const EditCountryPage = async ({ params }: RouteParams) => {
+const EditCountryPage = async ({
+  params,
+}: PageProps<"/[locale]/admin/countries/edit/[countrySlug]">) => {
   const [{ countrySlug }, t] = await Promise.all([
     params,
     getTranslations("admin.countries.form.edit"),

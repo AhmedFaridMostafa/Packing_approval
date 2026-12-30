@@ -5,9 +5,7 @@ import { getRegionPackingData } from "@/server/services/region.service";
 
 export async function GET(
   request: Request,
-  {
-    params,
-  }: { params: Promise<{ countrySlug?: string; regionSlug?: string }> },
+  { params }: RouteContext<"/api/countries/[countrySlug]/[regionSlug]">,
 ) {
   const [tApi, { countrySlug, regionSlug }] = await Promise.all([
     getTranslations("api.errors"),

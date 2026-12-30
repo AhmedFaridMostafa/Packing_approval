@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { headers } from "next/headers";
 import { api } from "@/lib/api";
+import { firstSearchParam } from "@/lib/utils";
 import { ROUTES } from "@/constants/routes";
 import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
@@ -12,7 +13,9 @@ import AdminPackingWaysTable from "@/components/admin/packing-ways/AdminPackingW
 import PackingWaysFilterBar from "@/components/admin/packing-ways/PackingWaysFilterBar";
 import PackingWaysFilterBarSkeleton from "@/components/skeleton/PackingWaysFilterBarSkeleton";
 
-const AdminPackingWaysPage = async ({ searchParams }: RouteParams) => {
+const AdminPackingWaysPage = async ({
+  searchParams,
+}: PageProps<"/[locale]/admin/packing-ways">) => {
   const [params, requestHeaders, t, locale] = await Promise.all([
     searchParams,
     headers(),
@@ -20,11 +23,16 @@ const AdminPackingWaysPage = async ({ searchParams }: RouteParams) => {
     getLocale(),
   ]);
 
+  const searchQuery = firstSearchParam(params.search_query);
+  const countryId = firstSearchParam(params.country_id);
+  const categoryId = firstSearchParam(params.category_id);
+  const page = firstSearchParam(params.page);
+
   const result = await api.packingWays.getPackingWays(requestHeaders, {
-    q: params.search_query,
-    country_id: params.country_id ? Number(params.country_id) : undefined,
-    category_id: params.category_id ? Number(params.category_id) : undefined,
-    page: params.page ? Number(params.page) : undefined,
+    q: searchQuery,
+    country_id: countryId ? Number(countryId) : undefined,
+    category_id: categoryId ? Number(categoryId) : undefined,
+    page: page ? Number(page) : undefined,
   });
 
   if (!result.success)

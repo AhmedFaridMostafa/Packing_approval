@@ -1,6 +1,7 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { Archive, MapPin, Plus } from "lucide-react";
 import { api } from "@/lib/api";
+import { firstSearchParam } from "@/lib/utils";
 import { ROUTES } from "@/constants/routes";
 import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
@@ -17,15 +18,18 @@ export async function generateMetadata() {
   };
 }
 
-const AdminRegionsPage = async ({ searchParams }: RouteParams) => {
+const AdminRegionsPage = async ({
+  searchParams,
+}: PageProps<"/[locale]/admin/regions">) => {
   const [{ search_query, page }, t, locale] = await Promise.all([
     searchParams,
     getTranslations("admin.regions.list"),
     getLocale(),
   ]);
 
-  const currentPage = page ? parseInt(page) : 1;
-  const searchQuery = search_query ?? "";
+  const normalizedPage = firstSearchParam(page);
+  const currentPage = normalizedPage ? parseInt(normalizedPage) : 1;
+  const searchQuery = firstSearchParam(search_query) ?? "";
 
   const isRTL = locale === "ar";
 

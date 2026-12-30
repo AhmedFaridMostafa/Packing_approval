@@ -7,7 +7,9 @@ import ErrorState from "@/components/shared/ErrorState";
 import PackingWayForm from "@/components/admin/packing-ways/PackingWayForm";
 import PackingWaySavedCard from "@/components/admin/packing-ways/PackingWaySavedCard";
 
-const EditPackingWayPage = async ({ params }: RouteParams) => {
+const EditPackingWayPage = async ({
+  params,
+}: PageProps<"/[locale]/admin/packing-ways/edit/[id]">) => {
   const [{ id }, requestHeaders] = await Promise.all([params, headers()]);
   if (!id) notFound();
 

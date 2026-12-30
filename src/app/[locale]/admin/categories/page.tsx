@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { headers } from "next/headers";
 
 import { api } from "@/lib/api";
+import { firstSearchParam } from "@/lib/utils";
 import { ROUTES } from "@/constants/routes";
 
 import ErrorState from "@/components/shared/ErrorState";
@@ -20,14 +21,20 @@ export async function generateMetadata() {
   };
 }
 
-const AdminCategoriesPage = async ({ searchParams }: RouteParams) => {
+const AdminCategoriesPage = async ({
+  searchParams,
+}: PageProps<"/[locale]/admin/categories">) => {
   const requestHeaders = await headers();
 
-  const [result, { view, dialog, id }, t] = await Promise.all([
+  const [result, rawSearchParams, t] = await Promise.all([
     api.categories.getAdminCategories(requestHeaders),
     searchParams,
     getTranslations("admin.categories"),
   ]);
+
+  const view = firstSearchParam(rawSearchParams.view);
+  const dialog = firstSearchParam(rawSearchParams.dialog);
+  const id = firstSearchParam(rawSearchParams.id);
 
   if (!result.success)
     return (

@@ -11,7 +11,7 @@ import { restorePackingWay } from "@/server/services/packing.service";
 
 export async function POST(
   request: Request,
-  { params }: { params: Promise<{ id: string }> },
+  { params }: RouteContext<"/api/admin/packing-ways/[id]/restore">,
 ) {
   const t = await getTranslations("api.errors");
   try {

@@ -10,13 +10,9 @@ import {
 import { getTranslations } from "next-intl/server";
 import { revalidateTag } from "next/cache";
 
-interface AdminRegionRestoreRouteParams {
-  params: Promise<{ id: string }>;
-}
-
 export async function POST(
   request: Request,
-  { params }: AdminRegionRestoreRouteParams,
+  { params }: RouteContext<"/api/admin/regions/[id]/restore">,
 ) {
   const t = await getTranslations("api.errors");
   try {

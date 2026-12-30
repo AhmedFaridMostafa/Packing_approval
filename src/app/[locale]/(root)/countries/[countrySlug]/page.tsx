@@ -9,7 +9,9 @@ import Empty from "@/components/regions/list/Empty";
 import { Info } from "lucide-react";
 import ErrorState from "@/components/shared/ErrorState";
 
-export const generateMetadata = async ({ params }: RouteParams) => {
+export const generateMetadata = async ({
+  params,
+}: PageProps<"/[locale]/countries/[countrySlug]">) => {
   const [{ countrySlug, locale }, t] = await Promise.all([
     params,
     getTranslations("public.countryRegions.metadata"),
@@ -28,7 +30,9 @@ export const generateMetadata = async ({ params }: RouteParams) => {
   };
 };
 
-const CountryRegionsPage = async ({ params }: RouteParams) => {
+const CountryRegionsPage = async ({
+  params,
+}: PageProps<"/[locale]/countries/[countrySlug]">) => {
   const [{ locale, countrySlug }, requestHeaders, t] = await Promise.all([
     params,
     headers(),

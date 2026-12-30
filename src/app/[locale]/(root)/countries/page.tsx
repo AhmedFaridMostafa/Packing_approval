@@ -1,4 +1,5 @@
 import { api } from "@/lib/api";
+import { firstSearchParam } from "@/lib/utils";
 import { getLocale, getTranslations } from "next-intl/server";
 import CountriesTitle from "@/components/countries/CountriesTitle";
 import GlobalSearch from "@/components/shared/GlobalSearch";
@@ -17,10 +18,13 @@ export async function generateMetadata() {
   };
 }
 
-const CountriesPage = async ({ searchParams }: RouteParams) => {
+const CountriesPage = async ({
+  searchParams,
+}: PageProps<"/[locale]/countries">) => {
   const { page, search_query } = await searchParams;
-  const currentPage = Number(page) || 1;
-  const searchQuery = search_query ?? "";
+  const normalizedPage = firstSearchParam(page);
+  const currentPage = Number(normalizedPage) || 1;
+  const searchQuery = firstSearchParam(search_query) ?? "";
 
   const [result, t, locale] = await Promise.all([
     api.countries.getCountries(searchQuery, currentPage),

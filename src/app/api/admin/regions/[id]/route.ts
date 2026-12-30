@@ -15,13 +15,9 @@ import {
 import { getTranslations } from "next-intl/server";
 import { revalidateTag } from "next/cache";
 
-interface AdminRegionRouteParams {
-  params: Promise<{ id: string }>;
-}
-
 export async function GET(
   request: Request,
-  { params }: AdminRegionRouteParams,
+  { params }: RouteContext<"/api/admin/regions/[id]">,
 ) {
   const t = await getTranslations("api.errors");
   try {
@@ -43,7 +39,7 @@ export async function GET(
 
 export async function PUT(
   request: Request,
-  { params }: AdminRegionRouteParams,
+  { params }: RouteContext<"/api/admin/regions/[id]">,
 ) {
   const [t, tApi] = await Promise.all([
     getTranslations("validation"),
@@ -76,7 +72,7 @@ export async function PUT(
 
 export async function DELETE(
   request: Request,
-  { params }: AdminRegionRouteParams,
+  { params }: RouteContext<"/api/admin/regions/[id]">,
 ) {
   const t = await getTranslations("api.errors");
   try {

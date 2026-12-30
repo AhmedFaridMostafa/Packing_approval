@@ -17,7 +17,7 @@ import { ApiError } from "@/lib/errors";
 
 export async function PUT(
   request: Request,
-  { params }: { params: Promise<{ id: string }> },
+  { params }: RouteContext<"/api/admin/users/[id]">,
 ) {
   const [t, tApi] = await Promise.all([
     getTranslations("validation"),
@@ -52,7 +52,7 @@ export async function PUT(
 
 export async function DELETE(
   request: Request,
-  { params }: { params: Promise<{ id: string }> },
+  { params }: RouteContext<"/api/admin/users/[id]">,
 ) {
   const [tApi, tSuccess] = await Promise.all([
     getTranslations("api.errors"),

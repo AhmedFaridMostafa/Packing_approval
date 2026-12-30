@@ -17,7 +17,7 @@ import { USER_REMOVED_MARKER } from "@/constants";
 
 export async function POST(
   request: Request,
-  { params }: { params: Promise<{ id: string }> },
+  { params }: RouteContext<"/api/admin/users/[id]/ban">,
 ) {
   const [t, tApi] = await Promise.all([
     getTranslations("validation"),
@@ -56,7 +56,7 @@ export async function POST(
 
 export async function DELETE(
   request: Request,
-  { params }: { params: Promise<{ id: string }> },
+  { params }: RouteContext<"/api/admin/users/[id]/ban">,
 ) {
   const t = await getTranslations("api.errors");
   try {

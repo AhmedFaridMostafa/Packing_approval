@@ -3,13 +3,16 @@ import { Suspense } from "react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { headers } from "next/headers";
 import { api } from "@/lib/api";
+import { firstSearchParam } from "@/lib/utils";
 import ErrorState from "@/components/shared/ErrorState";
 import Pagination from "@/components/shared/Pagination";
 import AdminHistoryTable from "@/components/admin/history/AdminHistoryTable";
 import HistoryFilterBar from "@/components/admin/history/HistoryFilterBar";
 import HistoryFilterBarSkeleton from "@/components/skeleton/HistoryFilterBarSkeleton";
 
-const AdminHistoryPage = async ({ searchParams }: RouteParams) => {
+const AdminHistoryPage = async ({
+  searchParams,
+}: PageProps<"/[locale]/admin/history">) => {
   const [params, requestHeaders, t, locale] = await Promise.all([
     searchParams,
     headers(),
@@ -17,13 +20,20 @@ const AdminHistoryPage = async ({ searchParams }: RouteParams) => {
     getLocale(),
   ]);
 
+  const searchQuery = firstSearchParam(params.search_query);
+  const action = firstSearchParam(params.action);
+  const countryId = firstSearchParam(params.country_id);
+  const regionId = firstSearchParam(params.region_id);
+  const categoryId = firstSearchParam(params.category_id);
+  const page = firstSearchParam(params.page);
+
   const result = await api.history.getPackingHistory(requestHeaders, {
-    q: params.search_query,
-    action: params.action,
-    country_id: params.country_id ? Number(params.country_id) : undefined,
-    region_id: params.region_id ? Number(params.region_id) : undefined,
-    category_id: params.category_id ? Number(params.category_id) : undefined,
-    page: params.page ? Number(params.page) : undefined,
+    q: searchQuery,
+    action,
+    country_id: countryId ? Number(countryId) : undefined,
+    region_id: regionId ? Number(regionId) : undefined,
+    category_id: categoryId ? Number(categoryId) : undefined,
+    page: page ? Number(page) : undefined,
   });
 
   if (!result.success)

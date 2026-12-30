@@ -7,6 +7,7 @@ import Pagination from "@/components/shared/Pagination";
 import DeletedRegionsTable from "@/components/admin/regions/DeletedRegionsTable";
 import GlobalSearch from "@/components/shared/GlobalSearch";
 import { api } from "@/lib/api";
+import { firstSearchParam } from "@/lib/utils";
 import { headers } from "next/headers";
 import ErrorState from "@/components/shared/ErrorState";
 
@@ -18,7 +19,9 @@ export async function generateMetadata() {
   };
 }
 
-const DeletedRegionsPage = async ({ searchParams }: RouteParams) => {
+const DeletedRegionsPage = async ({
+  searchParams,
+}: PageProps<"/[locale]/admin/regions/deleted">) => {
   const [{ search_query, page }, t, locale, requestHeaders] = await Promise.all(
     [
       searchParams,
@@ -28,12 +31,14 @@ const DeletedRegionsPage = async ({ searchParams }: RouteParams) => {
     ],
   );
 
-  const currentPage = page ? parseInt(page) : 1;
+  const normalizedSearchQuery = firstSearchParam(search_query);
+  const normalizedPage = firstSearchParam(page);
+  const currentPage = normalizedPage ? parseInt(normalizedPage) : 1;
   const isRTL = locale === "ar";
 
   const result = await api.regions.getDeletedRegions(
     requestHeaders,
-    search_query,
+    normalizedSearchQuery,
     currentPage,
   );
 

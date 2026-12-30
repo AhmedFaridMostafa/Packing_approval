@@ -1,24 +1,6 @@
 type PackingSnapshot =
   import("@/drizzle/schemas/packing.schema").PackingSnapshot;
-
-interface RouteParams {
-  params: Promise<Record<string, string>>;
-  searchParams: Promise<
-    Record<string, string> & {
-      search_query?: string;
-      page?: string;
-      country_id?: string;
-      region_id?: string;
-      category_id?: string;
-      action?: string;
-    }
-  >;
-}
-
-interface LinkItem {
-  href: string;
-  text: string;
-}
+type PackingHistoryAction = import("@/constants").PackingHistoryAction;
 
 interface HomeStats {
   countries: number;
@@ -99,15 +81,8 @@ interface PackingDetail {
   image_url: string | null;
 }
 
-interface CategoryDetail {
-  id: number;
-  name_en: string;
-  name_ar: string;
-  sort_order: number;
-}
-
 interface CategoryGroup {
-  category: CategoryDetail;
+  category: Category;
   items: PackingDetail[];
 }
 
@@ -188,7 +163,7 @@ interface AdminDashboardStats {
 
 interface RecentHistoryItem {
   id: string;
-  action: "CREATE" | "UPDATE" | "DELETE";
+  action: PackingHistoryAction;
   changed_by_name: string;
   changed_by_email: string;
   change_timestamp: string;
@@ -253,7 +228,7 @@ type PackingWayDetail = AdminPackingWayItem;
 
 interface AdminHistoryItem {
   id: string;
-  action: "CREATE" | "UPDATE" | "DELETE";
+  action: PackingHistoryAction;
   packing_id: string | null;
   changed_by_name: string;
   changed_by_email: string;
@@ -291,7 +266,7 @@ interface PackingWayFormData {
   regionsByCountry: Record<number, RegionOption[]>;
   categories: Category[];
 }
-type Role = "admin" | "user";
+type Role = import("@/constants").Role;
 interface AdminUser {
   id: string;
   name: string;
@@ -321,10 +296,4 @@ interface ProfileSource {
   role: Role;
   createdAt?: string;
   updatedAt?: string;
-}
-
-interface UserDialogProps {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  user: AdminUser;
 }
